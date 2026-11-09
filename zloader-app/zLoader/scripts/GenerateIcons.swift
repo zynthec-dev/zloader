@@ -19,7 +19,7 @@ func image(_ size: Int, _ variant: Int) -> Data {
     context.addLine(to: CGPoint(x: side * 704/1024, y: side * 694/1024))
     context.addLine(to: CGPoint(x: side * 300/1024, y: side * 330/1024))
     context.addLine(to: CGPoint(x: side * 704/1024, y: side * 330/1024))
-    context.move(to: CGPoint(x: side * 300/1024, y: side * 554/1024))
+    context.move(to: CGPoint(x: side * 300/1024, y: side * 694/1024))
     context.addLine(to: CGPoint(x: side * 300/1024, y: side * 330/1024))
     context.strokePath()
     return NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!
