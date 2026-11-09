@@ -252,9 +252,9 @@ final class ContainerUITests: XCTestCase {
         let customizations = app.cells["settings-user-customizations"]
         XCTAssertTrue(customizations.waitForExistence(timeout: 10))
         attach("settings088-customizations-first")
-        let advanced = app.buttons["settings-section-advancedSettings"]
+        let advanced = app.cells["settings-category-advancedSettings"]
         for _ in 0..<10 where !advanced.isHittable { app.swipeUp() }
-        if advanced.value as? String == "Eingeklappt" { advanced.tap() }
+        advanced.tap()
         for _ in 0..<6 where !container.isHittable { app.swipeUp() }
         attach("settings084-menu-before-check")
         print("Settings rows: developer=\(developer.exists)/\(developer.isHittable), container=\(container.exists)/\(container.isHittable), custom=\(customizations.exists)/\(customizations.isHittable)")
@@ -289,6 +289,7 @@ final class ContainerUITests: XCTestCase {
         app.buttons["container-settings-back"].tap()
         XCTAssertTrue(container.waitForExistence(timeout: 5))
         XCTAssertEqual(app.navigationBars.count, 1)
+        app.navigationBars.buttons.firstMatch.tap()
         for _ in 0..<10 where !customizations.isHittable { app.swipeDown() }
         customizations.tap()
         // UIKit exposes the destination bar after its push transition completes.
@@ -344,50 +345,72 @@ final class ContainerUITests: XCTestCase {
         attach("settings087-current-host-launch")
     }
 
-    func test014CertificateAccessAndSectionDefaults() throws {
+    func test014SettingsSubmenusAndOpenSourceCredits() throws {
         app.terminate()
-        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES", "-zLoader.settingsGroupsVersion", "0", "-zLoader.collapsedSettingsSections", "()"]
+        // Obsolete expansion preferences must not hide any navigation row.
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES", "-zLoader.collapsedSettingsSections", "(7,9,10)"]
         app.launch()
         app.buttons["Einstellungen"].firstMatch.tap()
-        let user = app.cells["settings-user-customizations"]
         let certificates = app.cells["settings-signing-identities"]
-        XCTAssertTrue(user.waitForExistence(timeout: 10))
-        XCTAssertTrue(user.isHittable)
-        XCTAssertLessThan(user.frame.midY, certificates.frame.midY)
+        XCTAssertTrue(certificates.waitForExistence(timeout: 10))
         XCTAssertEqual(app.cells.matching(identifier: "settings-signing-identities").count, 1)
-        XCTAssertFalse(app.buttons["settings-sign-out"].exists)
-        XCTAssertFalse(app.staticTexts["settings-section-signIn"].exists)
-        XCTAssertFalse(app.staticTexts["Melde dich mit deiner Apple-ID an, um Apps aus zLoader herunterzuladen."].exists)
-        attach("settings088-continuous-main-list")
         certificates.tap()
         XCTAssertTrue(app.buttons["certificates-add"].waitForExistence(timeout: 10))
         app.buttons["signing-root-back"].tap()
-        let advanced = app.buttons["settings-section-advancedSettings"]
+        let advanced = app.cells["settings-category-advancedSettings"]
         for _ in 0..<8 where !advanced.isHittable { app.swipeUp() }
-        XCTAssertEqual(advanced.value as? String, "Eingeklappt")
+        XCTAssertTrue(advanced.isHittable)
+        XCTAssertFalse(app.buttons["settings-section-advancedSettings"].exists)
         XCTAssertFalse(app.cells["settings-container"].exists)
-        let diagnostics = app.buttons["settings-section-diagnostics"]
-        XCTAssertEqual(diagnostics.value as? String, "Eingeklappt")
-        let credits = app.buttons["settings-section-credits"]
-        for _ in 0..<6 where !credits.isHittable { app.swipeUp() }
-        XCTAssertEqual(credits.value as? String, "Eingeklappt")
-        credits.tap()
-        XCTAssertTrue(app.staticTexts["Lizenzen"].waitForExistence(timeout: 5))
-        attach("settings088-three-collapsible-groups")
-        credits.tap()
-        for _ in 0..<8 where !advanced.isHittable { app.swipeDown() }
+        attach("settings089-advanced-navigation-group")
         advanced.tap()
-        XCTAssertTrue(app.cells["settings-container"].waitForExistence(timeout: 5))
-        app.terminate()
-        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES"]
-        app.launch()
-        app.buttons["Einstellungen"].firstMatch.tap()
-        let container = app.cells["settings-container"]
-        for _ in 0..<8 where !container.isHittable { app.swipeUp() }
-        XCTAssertTrue(container.isHittable)
-        attach("settings088-native-rows-and-persisted-expansion")
-        for _ in 0..<8 where !advanced.isHittable { app.swipeDown() }
-        advanced.tap()
+        XCTAssertTrue(app.cells["settings-container"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.cells["settings-developer-options"].exists)
+        XCTAssertFalse(app.cells["settings-appearance"].exists)
+        attach("settings089-advanced-submenu")
+        app.navigationBars.buttons.firstMatch.tap()
+        let diagnostics = app.cells["settings-category-diagnostics"]
+        XCTAssertTrue(diagnostics.waitForExistence(timeout: 5))
+        diagnostics.tap()
+        XCTAssertTrue(app.cells["settings-diagnostics-healthCheck"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.cells["settings-developer-options"].exists)
+        attach("settings089-diagnostics-submenu")
+        // Original storyboard segue must still open the existing error log.
+        app.cells["settings-diagnostics-errorLog"].tap()
+        XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.cells["settings-diagnostics-healthCheck"].isHittable)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        let credits = app.cells["settings-category-credits"]
+        for _ in 0..<8 where !credits.isHittable { app.swipeUp() }
+        credits.tap()
+        let live = app.buttons["credits-component-LiveContainer"]
+        XCTAssertTrue(live.waitForExistence(timeout: 10))
+        attach("settings089-credits-projects")
+        live.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Duy Tran")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "GNU AFFERO GENERAL PUBLIC LICENSE")).firstMatch.exists)
+        attach("settings089-livecontainer-original-license")
+        app.navigationBars.buttons.firstMatch.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("litehook")
+        let litehook = app.buttons["credits-component-litehook"]
+        XCTAssertTrue(litehook.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["credits-component-LiveContainer"].exists)
+        attach("settings089-filtered-credits")
+        litehook.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Permission is hereby granted")).firstMatch.waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        // Native active search first offers Close; finish search before leaving.
+        let closeSearch = app.navigationBars.buttons["Schließen"]
+        if closeSearch.exists { closeSearch.tap() }
+        let rootBack = app.navigationBars.buttons["BackButton"]
+        XCTAssertTrue(rootBack.waitForExistence(timeout: 5))
+        rootBack.tap()
+        XCTAssertTrue(credits.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["settings-section-credits"].exists)
     }
 
     func test015LocalizedTabOrder() throws {
@@ -416,6 +439,11 @@ final class ContainerUITests: XCTestCase {
         let idle = app.switches["Automatische Sperre verhindern"]
         for _ in 0..<8 where !idle.isHittable { app.swipeUp() }
         XCTAssertTrue(idle.isHittable)
+        let idleCell = app.cells.containing(.switch, identifier: "Automatische Sperre verhindern").firstMatch
+        XCTAssertGreaterThan(idle.frame.minX, idleCell.frame.midX)
+        XCTAssertLessThanOrEqual(idle.frame.maxX, idleCell.frame.maxX)
+        XCTAssertGreaterThanOrEqual(idle.frame.minY, idleCell.frame.minY)
+        XCTAssertLessThanOrEqual(idle.frame.maxY, idleCell.frame.maxY)
         let original = idle.value as? String
         idle.tap()
         XCTAssertNotEqual(idle.value as? String, original)

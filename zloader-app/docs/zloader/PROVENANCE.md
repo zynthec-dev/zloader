@@ -1,13 +1,13 @@
 # zLoader provenance and release ownership
 
-zLoader is an independently maintained private SideStore fork at `zynthec-dev/zLoader-ios`, maintained
+zLoader is an independently maintained public SideStore-based project at `zynthec-dev/zloader`, maintained
 by zynthec-dev. It retains the SideStore Git history and original copyright and
 license notices. It is not in GitHub's fork network and does not submit these
 changes to SideStore.
 
-- Original baseline: `0dd743f75afc358b0ba4a002feb5f19474492371`, retained on `develop`.
-- Development: `zloader-development`.
-- Origin: https://github.com/zynthec-dev/zLoader-ios.git
+- Original baseline: `0dd743f75afc358b0ba4a002feb5f19474492371`, retained in the imported history.
+- Development: `main`.
+- Origin: https://github.com/zynthec-dev/zloader.git
 - Provenance remote: https://github.com/SideStore/SideStore.git
 
 Future zLoader updates are maintained independently and distributed through
@@ -36,6 +36,5 @@ rejecting removal. The app always owns its self-update entry through this source
 UI deletion and backend removal of the default source are rejected.
 
 A public binary release needs the matching corresponding-source archive, including
-pinned dependency source and local patches, with clear download access. The GitHub
-code repository itself can remain private. Do not publish signing credentials,
+pinned dependency source and local patches, with clear download access. The user made the app repository and its history public on 9 November 2026. Do not publish signing credentials,
 pairing files, Apple IDs, device identifiers or local build caches.

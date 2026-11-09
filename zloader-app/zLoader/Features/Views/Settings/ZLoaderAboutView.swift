@@ -2,7 +2,7 @@ import SwiftUI
 
 enum ZLoaderBrand {
     static let maintainer = "zynthec-dev"
-    static let repositoryURL = URL(string: "https://github.com/zynthec-dev/zloader-app")!
+    static let repositoryURL = URL(string: "https://github.com/zynthec-dev/zloader")!
     static let upstreamURL = URL(string: "https://github.com/SideStore/SideStore")!
 }
 
@@ -43,8 +43,8 @@ struct ZLoaderAboutView: View {
                          ("SideStore-License", "SideStore License"),
                          ("LocalDevVPN-License", "Original Local Tunnel License"),
                          ("LocalDevVPN-License-old", "Original Local Tunnel License (Earlier Version)")], id: \.0) { name, title in
-                    DisclosureGroup {
-                        Text(license(name)).font(.caption).textSelection(.enabled)
+                    NavigationLink {
+                        ScrollView { Text(license(name)).textSelection(.enabled).padding() }.navigationTitle(Text(LocalizedStringKey(title)))
                     } label: {
                         SettingsEntryLabel(title: title)
                     }

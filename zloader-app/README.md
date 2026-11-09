@@ -175,3 +175,5 @@ Imported signing identities, account-free install/refresh and source IPA downloa
 - [Settings organization and app launch, 0.8.7](docs/zloader/SETTINGS-AND-LAUNCH-0.8.7.md)
 
 - [Continuous Settings and tab order, 0.8.8](docs/zloader/SETTINGS-AND-TABS-0.8.8.md)
+
+Settings, complete bundled notices and native ZL icon changes for 0.8.9 are documented in [SETTINGS-CREDITS-ICONS-0.8.9.md](docs/zloader/SETTINGS-CREDITS-ICONS-0.8.9.md).

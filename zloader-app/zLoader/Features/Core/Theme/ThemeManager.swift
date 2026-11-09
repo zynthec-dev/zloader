@@ -282,6 +282,11 @@ enum SettingsEntrySymbol {
         let entries: [(String, String)] = [
             ("Signing Identities", "signature"),
             ("Certificates", "checkmark.seal"),
+            ("Advanced Settings", "gearshape.2"),
+            ("Diagnostics", "stethoscope"),
+            ("Credits", "info.circle"),
+            ("Corresponding Source", "doc.zipper"),
+            ("Original Project", "link"),
             ("Sign in with Apple ID", "person.crop.circle"),
             ("How it works", "questionmark.circle"),
             ("Disable App Limit", "app.badge"),

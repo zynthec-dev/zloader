@@ -27,7 +27,7 @@
       "subtitle": "Independent SideStore fork for iPhone and iPad.",
       "localizedDescription": "Sideloading and manage apps, deveoloper profiles and much more in zynthec style.",
       "category": "utilities",
-      "tintColor": "#147D60",
+      "tintColor": "#40B5AD",
       "iconFile": "catalog/assets/zloader-icon.png",
       "versionDescription": "zLoader 0.8.8 simplifies Settings into one continuous native list, beginning with User Customizations. Appearance contains display mode, language and the app-icon choice. Ordinary settings stay visible without intermediate section captions or explanatory footers. Advanced, Diagnostics and Credits are the only separate collapsible sections; all three start collapsed and remember later choices. Certificates appear once near the account area, remain accessible without Apple sign-in, and use the same neutral row styling as other settings. Sign Out moves to a red text action in the navigation bar. Native row layouts preserve existing switch values, actions and account fields, with consistent SF Symbols and adaptive spacing. The tab order is News, Sources, Apps, Browse, Settings, with News and Apps unchanged across languages. Existing signing identities, provisioning profiles, installed apps and unrelated localization edits are preserved. All 33 local regression scripts, eight focused simulator UI tests including large text, the iPhoneOS Release build and package/signature checks passed. Simulator and controlled tests do not prove physical-device app launches or Apple login/signing; the authenticated Sign Out presentation also remains untested with a real account. The existing pinned runtime dependency minimum remains iOS 26.5. Matching corresponding source, original authors, licenses and dependency patches are supplied separately; private repository history and credentials are excluded.",
       "screenshots": [],
@@ -53,7 +53,7 @@
       "title": "Willkommen bei der zLoader Source",
       "caption": "Apps über zLoader installieren und aktualisieren.",
       "date": "2026-09-19",
-      "tintColor": "#147D60",
+      "tintColor": "#40B5AD",
       "url": "https://zloader.de"
     }
   ],

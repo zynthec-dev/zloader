@@ -36,9 +36,7 @@ extension SettingsViewController
         case advancedSettings
         case diagnostics
         case main
-        // Keep storyboard identities stable while ordering the visible sections.
-        static var allCases: [Section] { [.main, .advancedSettings, .diagnostics, .credits] }
-        var displayIndex: Int { Self.allCases.firstIndex(of: self)! }
+        case categories // Navigation rows; original raw values still identify storyboard cells.
     }
     
     private enum AppRefreshRow: Int, CaseIterable
@@ -130,23 +128,38 @@ extension SettingsViewController
 
 final class SettingsViewController: UITableViewController
 {
-    private var collapsedSections: Set<Int> = {
-        let defaults = UserDefaults.standard
-        var sections = Set(defaults.array(forKey: "zLoader.collapsedSettingsSections") as? [Int] ?? [])
-        if defaults.integer(forKey: "zLoader.settingsGroupsVersion") < 2 {
-            sections.formUnion([Section.advancedSettings.rawValue, Section.diagnostics.rawValue, Section.credits.rawValue])
-            defaults.set(2, forKey: "zLoader.settingsGroupsVersion")
+    private var submenuSection: Section?
+    private var displayedSections: [Section] { submenuSection.map { [$0] } ?? [.main, .categories] }
+    private let submenuSections: [Section] = [.advancedSettings, .diagnostics, .credits]
+
+    private func sectionTitle(_ section: Section) -> String {
+        switch section {
+        case .advancedSettings: return NSLocalizedString("Advanced Settings", comment: "")
+        case .diagnostics: return NSLocalizedString("Diagnostics", comment: "")
+        case .credits: return NSLocalizedString("Credits", comment: "")
+        default: return NSLocalizedString("Settings", comment: "")
         }
-        sections.formIntersection([Section.advancedSettings.rawValue, Section.diagnostics.rawValue, Section.credits.rawValue])
-        defaults.set(Array(sections).sorted(), forKey: "zLoader.collapsedSettingsSections")
-        return sections
-    }()
+    }
+
+    private func openSubmenu(_ section: Section) {
+        if section == .credits {
+            let search = CreditsSearchController()
+            let controller = ZLoaderHostingController(rootView: OpenSourceCreditsView(query: search.query), usesGlass: false)
+            controller.title = sectionTitle(section)
+            controller.navigationItem.searchController = search
+            controller.navigationItem.hidesSearchBarWhenScrolling = false
+            controller.definesPresentationContext = true
+            navigationController?.pushViewController(controller, animated: true)
+            return
+        }
+        guard let controller = storyboard?.instantiateViewController(withIdentifier: "settingsRoot") as? SettingsViewController else { return }
+        controller.submenuSection = section
+        controller.title = sectionTitle(section)
+        navigationController?.pushViewController(controller, animated: true)
+    }
     private var activeTeam: ALTTeam?
     private var accountStatus: AccountVerificationRow.Status = .completed
     private var accountVerificationTask: Task<Void, Never>?
-    
-    // UIKit may ask for section heights while viewDidLoad is still configuring the table.
-    private let prototypeHeaderFooterView = SettingsHeaderFooterView(reuseIdentifier: nil)
     
     // Add outlet
     @IBOutlet private var betaTrackLabel: UILabel!
@@ -244,8 +257,14 @@ final class SettingsViewController: UITableViewController
     override func viewDidLoad()
     {
         super.viewDidLoad()
-        tableView.register(SettingsHeaderFooterView.self, forHeaderFooterViewReuseIdentifier: "HeaderFooterView")
-        configureVersionFooter()
+        if let submenuSection {
+            title = sectionTitle(submenuSection)
+            tableView.accessibilityIdentifier = "settings-submenu-\(submenuSection)"
+            tableView.tableFooterView = nil
+        } else {
+            tableView.accessibilityIdentifier = "settings-main-list"
+            configureVersionFooter()
+        }
         navigationItem.rightBarButtonItem = nil
 
         
@@ -429,6 +448,7 @@ private extension SettingsViewController
     
     func update()
     {
+        guard submenuSection == nil else { tableView.reloadData(); return }
         Task { @MainActor [weak self] in
             guard let self = self else { return }
             let currentActiveTeam = try? await AuthManager.shared.getAuthenticatedTeam()
@@ -520,131 +540,6 @@ private extension SettingsViewController
             await AccountVerificationRow.resolvePendingActions(for: self.accountStatus, team: team, presentingViewController: self)
             self.startAccountVerification(for: team)
         }
-    }
-    
-    private func prepare(_ settingsHeaderFooterView: SettingsHeaderFooterView, for section: Section, isHeader: Bool)
-    {
-        settingsHeaderFooterView.resetDisclosure()
-        settingsHeaderFooterView.primaryLabel.isHidden = !isHeader
-        settingsHeaderFooterView.secondaryLabel.isHidden = isHeader
-        settingsHeaderFooterView.button.isHidden = true
-        
-        settingsHeaderFooterView.configureMargins(isHeader: isHeader)
-        
-        switch section
-        {
-        case .main: break
-        case .signIn:
-            if isHeader
-            {
-                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("ACCOUNT", comment: "")
-            }
-            else
-            {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Sign in with your Apple ID to download apps from zLoader.", comment: "")
-            }
-            
-        case .patreon:
-            if isHeader
-            {
-                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("SUPPORT US", comment: "")
-            }
-            else
-            {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Support the zLoader Team by following our socials or becoming a patron!", comment: "")
-            }
-
-        case .account:
-            settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("ACCOUNT", comment: "")
-            
-        case .appRefresh:
-            if isHeader
-            {
-                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("REFRESHING APPS", comment: "")
-            }
-            else
-            {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Enable Background Refresh to automatically refresh apps in the background when connected to Wi-Fi. \n\nEnable Disable Idle Timeout to allow zLoader to keep your device awake during a refresh or install of any apps.", comment: "")
-            }
-            
-        case .display:
-            if isHeader
-            {
-                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("DISPLAY", comment: "")
-            }
-            else
-            {
-                settingsHeaderFooterView.secondaryLabel.text = String(localized: "Choose the appearance, language and app icon.", table: "SettingsLayout")
-            }
-            
-            
-        case .instructions:
-            break
-            
-        case .techyThings:
-            if isHeader
-            {
-                settingsHeaderFooterView.primaryLabel.text = String(localized: "Storage", table: "SettingsLayout")
-            }
-            else
-            {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Free up disk space by removing non-essential data, such as temporary files and backups for uninstalled apps.", comment: "")
-            }
-            
-        case .credits:
-            settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("CREDITS", comment: "")
-            
-        case .advancedSettings:
-            settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("ADVANCED SETTINGS", comment: "")
-
-        case .betaTesting:
-            if isHeader
-            {
-                settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("BETA TESTING", comment: "")
-            }
-            else
-            {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString(
-                    """
-                    Opt in for beta testing to receive regular updates and early previews of upcoming releases.\n
-                    Please note that these builds are experimental and may be unstable or break unexpectedly.
-                    """,
-                    comment: ""
-                )
-            }
-            
-
-            
-        case .diagnostics:
-            settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("DIAGNOSTICS", comment: "")
-            
-        // case .macDirtyCow:
-        //     if isHeader
-        //     {
-        //         settingsHeaderFooterView.primaryLabel.text = NSLocalizedString("MACDIRTYCOW", comment: "")
-        //     }
-        //     else
-        //     {
-        //         settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("If you've removed the 3-sideloaded app limit via the MacDirtyCow exploit, disable this setting to sideload more than 3 apps at a time.", comment: "")
-        //     }
-            
-        }
-    }
-    
-    private func preferredHeight(for settingsHeaderFooterView: SettingsHeaderFooterView, in section: Section, isHeader: Bool) -> CGFloat
-    {
-        let availableWidth = tableView.layoutMarginsGuide.layoutFrame.width
-        let widthConstraint = settingsHeaderFooterView.contentView.widthAnchor.constraint(equalToConstant: availableWidth > 0 ? availableWidth : tableView.bounds.width)
-        NSLayoutConstraint.activate([widthConstraint])
-        defer { NSLayoutConstraint.deactivate([widthConstraint]) }
-        
-        self.prepare(settingsHeaderFooterView, for: section, isHeader: isHeader)
-        if isHeader && section != .main {
-            settingsHeaderFooterView.configureDisclosure(identifier: "", collapsed: collapsedSections.contains(section.rawValue), action: {})
-        }
-
-        let size = settingsHeaderFooterView.contentView.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
-        return size.height
     }
     
     private func isSectionHidden(_ section: Section) -> Bool
@@ -933,7 +828,7 @@ private extension SettingsViewController
     
     @objc func openPatreonSettings(_ notification: Notification)
     {
-        guard self.presentedViewController == nil else { return }
+        guard submenuSection == nil, self.presentedViewController == nil else { return }
                 
         UIView.performWithoutAnimation {
             self.navigationController?.popViewController(animated: false)
@@ -942,7 +837,7 @@ private extension SettingsViewController
     }
 
     @objc func openErrorLog(_: Notification) {
-        guard self.presentedViewController == nil else { return }
+        guard submenuSection == nil, self.presentedViewController == nil else { return }
 
         self.navigationController?.popViewController(animated: false)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
@@ -956,11 +851,11 @@ extension SettingsViewController
     override func numberOfSections(in tableView: UITableView) -> Int
     {
         // Container and user settings remain available when diagnostics are hidden.
-        return Section.allCases.count
+        return displayedSections.count
     }
     
     private func storyboardIndexPath(for indexPath: IndexPath) -> IndexPath {
-        let section = Section.allCases[indexPath.section]
+        let section = displayedSections[indexPath.section]
         var row = indexPath.row
         switch section {
         case .advancedSettings:
@@ -993,7 +888,7 @@ extension SettingsViewController
             let count = tableView.numberOfRows(inSection: indexPath.section)
             insetCell.style = count == 1 ? .single : indexPath.row == 0 ? .top : indexPath.row == count - 1 ? .bottom : .middle
         }
-        if Section.allCases[indexPath.section] == .account {
+        if displayedSections[indexPath.section] == .account {
             if indexPath.row == 2, let insetCell = cell as? InsetGroupTableViewCell {
                 insetCell.style = .middle
             } else if indexPath.row == 5, let actionCell = cell as? AccountVerificationRow {
@@ -1009,10 +904,11 @@ extension SettingsViewController
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int
     {
-        let section = Section.allCases[section]
+        let section = displayedSections[section]
         switch section
         {
-        case _ where isSectionHidden(section) || collapsedSections.contains(section.rawValue): return 0
+        case _ where isSectionHidden(section): return 0
+        case .categories: return submenuSections.count
         case .main: return mainRows.count
         case .signIn: return (self.activeTeam == nil) ? 2 : 0
         case .account: return (self.activeTeam == nil) ? 0 : (self.accountStatus == .completed ? 5 : 6)
@@ -1027,14 +923,18 @@ extension SettingsViewController
     
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell
     {
-        if Section.allCases[indexPath.section] == .main { return mainCell(for: mainRows[indexPath.row]) }
-        if Section.allCases[indexPath.section] == .signIn && indexPath.row == 1 {
+        if displayedSections[indexPath.section] == .categories {
+            let section = submenuSections[indexPath.row]
+            return settingsNavigationCell(title: sectionTitle(section), identifier: "settings-category-\(section)")
+        }
+        if displayedSections[indexPath.section] == .main { return mainCell(for: mainRows[indexPath.row]) }
+        if displayedSections[indexPath.section] == .signIn && indexPath.row == 1 {
             return settingsNavigationCell(title: NSLocalizedString("Certificates", comment: ""), identifier: "settings-signing-identities")
         }
-        if Section.allCases[indexPath.section] == .display && indexPath.row == 1 {
+        if displayedSections[indexPath.section] == .display && indexPath.row == 1 {
             return settingsNavigationCell(title: NSLocalizedString("Appearance", comment: ""), identifier: "settings-appearance")
         }
-        if Section.allCases[indexPath.section] == .advancedSettings {
+        if displayedSections[indexPath.section] == .advancedSettings {
             switch AdvancedSettingsRow.allCases[indexPath.row] {
             case .userCustomizations: return settingsNavigationCell(title: NSLocalizedString("User Customizations", comment: ""), identifier: "settings-user-customizations")
             case .containerSettings: return settingsNavigationCell(title: String(localized: "Container Settings", table: "SettingsLayout"), identifier: "settings-container")
@@ -1042,7 +942,7 @@ extension SettingsViewController
             default: break
             }
         }
-        if Section.allCases[indexPath.section] == .credits {
+        if displayedSections[indexPath.section] == .credits {
             if indexPath.row == 0 {
                 let cell = super.tableView(tableView, cellForRowAt: IndexPath(row: 3, section: Section.credits.rawValue))
                 (cell as? InsetGroupTableViewCell)?.style = .top
@@ -1065,7 +965,7 @@ extension SettingsViewController
             return cell
         }
 
-        if Section.allCases[indexPath.section] == .account && indexPath.row == 3 {
+        if displayedSections[indexPath.section] == .account && indexPath.row == 3 {
             let cell = InsetGroupTableViewCell(style: .default, reuseIdentifier: nil)
             cell.style = .middle
             cell.isSelectable = true
@@ -1075,7 +975,7 @@ extension SettingsViewController
             decorateSettingsCell(cell)
             return cell
         }
-        if Section.allCases[indexPath.section] == .account && indexPath.row == 4 {
+        if displayedSections[indexPath.section] == .account && indexPath.row == 4 {
             let cell = InsetGroupTableViewCell(style: .default, reuseIdentifier: nil)
             cell.style = accountStatus == .completed ? .bottom : .middle
             let paid = self.activeTeam?.type.isPaid == true
@@ -1087,7 +987,7 @@ extension SettingsViewController
             cell.imageView?.tintColor = paid ? .settingsSymbol : .tertiaryLabel
             return cell
         }
-        if Section.allCases[indexPath.section] == .account && indexPath.row == 5 {
+        if displayedSections[indexPath.section] == .account && indexPath.row == 5 {
             let cell = tableView.dequeueReusableCell(withIdentifier: AccountVerificationRow.reuseIdentifier) as? AccountVerificationRow
                 ?? AccountVerificationRow()
             cell.configure(with: self.accountStatus)
@@ -1097,16 +997,16 @@ extension SettingsViewController
         }
         
         let cell = super.tableView(tableView, cellForRowAt: storyboardIndexPath(for: indexPath))
-        if Section.allCases[indexPath.section] == .signIn { cell.accessibilityIdentifier = "settings-sign-in" }
-        if Section.allCases[indexPath.section] == .advancedSettings {
+        if displayedSections[indexPath.section] == .signIn { cell.accessibilityIdentifier = "settings-sign-in" }
+        if displayedSections[indexPath.section] == .advancedSettings {
             let row = AdvancedSettingsRow.allCases[indexPath.row]
             if row == .developerOptions { cell.accessibilityIdentifier = "settings-developer-options" }
             if row == .experimentalFeatures { cell.accessibilityIdentifier = "settings-experimental-features" }
         }
-        if Section.allCases[indexPath.section] == .diagnostics {
+        if displayedSections[indexPath.section] == .diagnostics {
             cell.accessibilityIdentifier = "settings-diagnostics-\(DiagnosticsRow.allCases[indexPath.row])"
         }
-        if Section.allCases[indexPath.section] == .account {
+        if displayedSections[indexPath.section] == .account {
             if indexPath.row == 2 {
                 if let insetCell = cell as? InsetGroupTableViewCell {
                     insetCell.style = .middle
@@ -1118,7 +1018,7 @@ extension SettingsViewController
         if AppRefreshRow.AllCases().count == 1
         {
             if let cell = cell as? InsetGroupTableViewCell,
-               Section.allCases[indexPath.section] == .appRefresh,
+               displayedSections[indexPath.section] == .appRefresh,
                indexPath.row == AppRefreshRow.backgroundRefresh.rawValue
             {
                 cell.style = .single
@@ -1126,7 +1026,7 @@ extension SettingsViewController
         }
         
         if let cell = cell as? InsetGroupTableViewCell,
-               Section.allCases[indexPath.section] == .appRefresh,
+               displayedSections[indexPath.section] == .appRefresh,
                indexPath.row == AppRefreshRow.allCases.count - 1  // last row
         {
             cell.style = .bottom
@@ -1137,27 +1037,14 @@ extension SettingsViewController
         return cell
     }
     
-    override func tableView(_ tableView: UITableView, viewForHeaderInSection index: Int) -> UIView? {
-        let section = Section.allCases[index]
-        guard section != .main else { return nil }
-        let header = tableView.dequeueReusableHeaderFooterView(withIdentifier: "HeaderFooterView") as? SettingsHeaderFooterView ?? SettingsHeaderFooterView(reuseIdentifier: "HeaderFooterView")
-        prepare(header, for: section, isHeader: true)
-        header.configureDisclosure(identifier: "settings-section-\(section)", collapsed: collapsedSections.contains(section.rawValue)) { [weak self] in
-            guard let self else { return }
-            if self.collapsedSections.contains(section.rawValue) { self.collapsedSections.remove(section.rawValue) }
-            else { self.collapsedSections.insert(section.rawValue) }
-            UserDefaults.standard.set(Array(self.collapsedSections).sorted(), forKey: "zLoader.collapsedSettingsSections")
-            self.tableView.reloadSections(IndexSet(integer: section.displayIndex), with: UIAccessibility.isReduceMotionEnabled ? .none : .automatic)
-        }
-        return header
+    override func tableView(_ tableView: UITableView, titleForHeaderInSection index: Int) -> String? {
+        displayedSections[index] == .categories ? String(localized: "Advanced", table: "SettingsLayout") : nil
     }
 
     override func tableView(_ tableView: UITableView, heightForHeaderInSection index: Int) -> CGFloat {
-        let section = Section.allCases[index]
-        return section == .main ? .leastNormalMagnitude : preferredHeight(for: prototypeHeaderFooterView, in: section, isHeader: true)
+        displayedSections[index] == .categories ? UITableView.automaticDimension : .leastNormalMagnitude
     }
 
-    override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? { nil }
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? { nil }
     override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? { nil }
     override func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat { .leastNormalMagnitude }
@@ -1168,10 +1055,11 @@ extension SettingsViewController
 {
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath)
     {
-        let section = Section.allCases[indexPath.section]
+        let section = displayedSections[indexPath.section]
         verboseLog("[SettingsVC] didSelectRowAt: section \(section) (index \(indexPath.section)), row \(indexPath.row)")
         switch section
         {
+        case .categories: openSubmenu(submenuSections[indexPath.row])
         case .main: selectMain(mainRows[indexPath.row])
         case .signIn:
             if indexPath.row == 1 { navigationController?.pushSigningView(CertificatesView(presentingViewController: self)) }

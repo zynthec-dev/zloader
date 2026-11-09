@@ -56,6 +56,8 @@ class InsetGroupTableViewCell: UITableViewCell {
             // their targets. Remove the old geometry rather than layering over it.
             for view in views { view.removeFromSuperview() }
             if let sourceAccessory {
+                // Storyboard constraints no longer own a native accessory view.
+                sourceAccessory.translatesAutoresizingMaskIntoConstraints = true
                 sourceAccessory.sizeToFit()
                 accessoryView = sourceAccessory
             }

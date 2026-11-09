@@ -1,4 +1,5 @@
 """Verify real external/full IPA layout and dormant-provider identity/version integrity."""
+import json
 import hashlib
 import io
 from pathlib import Path
@@ -24,6 +25,13 @@ for internal in [False]:
             assert 'Payload/zLoader.app/Frameworks/' + name in archive.namelist()
         assert 'Payload/zLoader.app/LiveContainerResources.bundle/de.lproj/Localizable.strings' in archive.namelist()
         assert 'Payload/zLoader.app/LiveContainer-License.md' in archive.namelist()
+        credits = json.loads(archive.read('Payload/zLoader.app/OpenSourceCredits.json'))
+        components = credits['entries']
+        resolved = json.loads((root / 'zLoader.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved').read_text())
+        assert {pin['identity'].lower() for pin in resolved['pins']} <= {item['name'].lower() for item in components}
+        assert info['CFBundleIcons']['CFBundlePrimaryIcon']['CFBundleIconName'] == 'zLoaderIcon'
+        assert {'LiveContainer', 'SideSign', 'litehook', 'ZSign / Feather', 'Substrate compatibility headers'} <= {item['name'] for item in components}
+        assert all(item['notices'] and all(notice['text'].strip() for notice in item['notices']) for item in components)
         assert not any('zLoaderTunnelPayload' in name for name in archive.namelist())
         assert not any(name.endswith('embedded.mobileprovision') for name in archive.namelist())
     with tempfile.TemporaryDirectory() as folder:
