@@ -319,6 +319,8 @@ private extension FeaturedViewController
             
             let cell = cell as! LargeIconCollectionViewCell
             cell.textLabel.text = category.localizedName
+            cell.textLabel.textColor = category.tintColor.contrastingText
+            cell.textLabel.adjustsFontForContentSizeCategory = true
             cell.imageView.image = UIImage(systemName: category.symbolName)
             
             var background = UIBackgroundConfiguration.clear()

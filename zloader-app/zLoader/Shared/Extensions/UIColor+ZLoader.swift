@@ -107,6 +107,9 @@ public extension UIColor {
             let color = self.resolvedColor(with: traits)
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
             guard color.getRed(&r, green: &g, blue: &b, alpha: &a) else { return .label }
+            if abs(r - 64 / 255) < 0.005 && abs(g - 181 / 255) < 0.005 && abs(b - 173 / 255) < 0.005 {
+                return UIColor(red: 16 / 255, green: 44 / 255, blue: 42 / 255, alpha: 1)
+            }
             func linear(_ value: CGFloat) -> CGFloat {
                 value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
             }

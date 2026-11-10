@@ -1,0 +1,256 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Welcome to zLoader.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Willkommen bei zLoader."
+          }
+        }
+      }
+    },
+    "Sign in with your Apple Account to get started.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich mit deinem Apple-Account an."
+          }
+        }
+      }
+    },
+    "Apple Account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple-Account"
+          }
+        }
+      }
+    },
+    "Password": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort"
+          }
+        }
+      }
+    },
+    "Sign In": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmelden"
+          }
+        }
+      }
+    },
+    "Your credentials are stored in this device’s Keychain and sent only to Apple for authentication.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Zugangsdaten werden im Schlüsselbund dieses Geräts gespeichert und zur Anmeldung nur an Apple gesendet."
+          }
+        }
+      }
+    },
+    "Why do we need this?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warum wird das benötigt?"
+          }
+        }
+      }
+    },
+    "How it works": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So funktioniert es"
+          }
+        }
+      }
+    },
+    "Got it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verstanden"
+          }
+        }
+      }
+    },
+    "Apps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps"
+          }
+        }
+      }
+    },
+    "Browse sources or import an IPA to install an app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installiere Apps aus Quellen oder importiere eine IPA-Datei."
+          }
+        }
+      }
+    },
+    "Local VPN Tunnel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokaler VPN-Tunnel"
+          }
+        }
+      }
+    },
+    "Keep your external local VPN tunnel enabled for installation and refresh.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lass den externen lokalen VPN-Tunnel für Installation und Aktualisierung eingeschaltet."
+          }
+        }
+      }
+    },
+    "Device Pairing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerätekopplung"
+          }
+        }
+      }
+    },
+    "A valid pairing file connects zLoader to your device services.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine gültige Kopplungsdatei verbindet zLoader mit den Gerätediensten."
+          }
+        }
+      }
+    },
+    "Background Refresh": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hintergrund-Refresh"
+          }
+        }
+      }
+    },
+    "iOS decides when background tasks run. Open zLoader regularly to check app validity.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS bestimmt, wann Aufgaben im Hintergrund laufen. Öffne zLoader regelmäßig, um die Gültigkeit deiner Apps zu prüfen."
+          }
+        }
+      }
+    },
+    "6-digit code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6-stelliger Code"
+          }
+        }
+      }
+    },
+    "Verification Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigungscode"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
+    "Other Options…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Möglichkeiten …"
+          }
+        }
+      }
+    },
+    "Choose Different Number": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Nummer auswählen"
+          }
+        }
+      }
+    },
+    "Resend SMS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS erneut senden"
+          }
+        }
+      }
+    },
+    "Call Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut anrufen"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -69,6 +69,13 @@ class ToastView: UIControl
         self.opensErrorLog = opensLog
     }
 
+    override var backgroundColor: UIColor? {
+        didSet {
+            textLabel.textColor = backgroundColor?.contrastingText ?? .label
+            detailTextLabel.textColor = backgroundColor?.contrastingText ?? .secondaryLabel
+        }
+    }
+
     init(text: String, detailText detailedText: String?)
     {
         if detailedText == nil
@@ -87,9 +94,9 @@ class ToastView: UIControl
         self.textLabel.text = text
         self.detailTextLabel.text = detailedText
 
-        self.backgroundColor = .altPrimary
-        self.textLabel.textColor = .white
-        self.detailTextLabel.textColor = .white
+        self.backgroundColor = .secondarySystemBackground
+        self.textLabel.textColor = .label
+        self.detailTextLabel.textColor = .secondaryLabel
 
         self.isAccessibilityElement = true
 
@@ -156,13 +163,13 @@ class ToastView: UIControl
         let textLabelFontDescriptor = detailTextLabelFontDescriptor.withSymbolicTraits(.traitBold) ?? detailTextLabelFontDescriptor
 
         textLabel.font = UIFont(descriptor: textLabelFontDescriptor, size: 0)
-        textLabel.textColor = .white
-        textLabel.minimumScaleFactor = 0.75
+        textLabel.textColor = .label
+        textLabel.adjustsFontForContentSizeCategory = true
         textLabel.numberOfLines = 0
 
         detailTextLabel.font = UIFont(descriptor: detailTextLabelFontDescriptor, size: 0)
-        detailTextLabel.textColor = .white
-        detailTextLabel.minimumScaleFactor = 0.75
+        detailTextLabel.textColor = .secondaryLabel
+        detailTextLabel.adjustsFontForContentSizeCategory = true
         detailTextLabel.numberOfLines = 0
 
         activityIndicatorView.hidesWhenStopped = true

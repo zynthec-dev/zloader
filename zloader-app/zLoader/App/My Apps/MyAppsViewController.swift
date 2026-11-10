@@ -199,7 +199,6 @@ class MyAppsViewController: UICollectionViewController
         
         NotificationCenter.default.addObserver(self, selector: #selector(refreshRemainingDays), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(refreshRemainingDays), name: UIApplication.significantTimeChangeNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(MyAppsViewController.didChangeAppIcon(_:)), name: UIApplication.didChangeAppIconNotification, object: nil)
         
         if minimuxerStatusCheckTask == nil {
             minimuxerStatusCheckTask = Task {
@@ -2232,28 +2231,7 @@ private extension MyAppsViewController
         }
     }
     
-    @objc func didChangeAppIcon(_ notification: Notification)
-    {
-        guard let zLoaderApp = InstalledApp.fetchZLoader(in: DatabaseManager.shared.viewContext) else { return }
-        
-        // Remove previous icon from cache.
-        self.activeAppsDataSource.prefetchItemCache.removeObject(forKey: zLoaderApp)
-        self.inactiveAppsDataSource.prefetchItemCache.removeObject(forKey: zLoaderApp)
-        
-        if let indexPath = self.activeAppsDataSource.displayIndexPath(for: zLoaderApp)
-        {
-            let indexPath = IndexPath(item: indexPath.item, section: Section.activeApps.rawValue)
-            
-            self.collectionView.reconfigureItems(at: [indexPath])
-        }
-        
-        if let indexPath = self.inactiveAppsDataSource.fetchedResultsController.indexPath(forObject: zLoaderApp)
-        {
-            let indexPath = IndexPath(item: indexPath.item, section: Section.inactiveApps.rawValue)
-            
-            self.collectionView.reconfigureItems(at: [indexPath])
-        }
-    }
+
 }
 
 extension MyAppsViewController

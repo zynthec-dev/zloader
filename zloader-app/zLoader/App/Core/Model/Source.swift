@@ -25,6 +25,11 @@ public extension Source
      // Fallbacks for optional JSON values.
     
      var effectiveIconURL: URL? {
+         if identifier == Source.zLoaderIdentifier {
+             for name in ["zLoaderIcon60x60@2x", "zLoaderIcon60x60@3x", "zLoaderIcon76x76@2x~ipad"] {
+                 if let image = Bundle.main.url(forResource: name, withExtension: "png") { return image }
+             }
+         }
          return self.iconURL ?? self.apps.first?.iconURL
      }
     

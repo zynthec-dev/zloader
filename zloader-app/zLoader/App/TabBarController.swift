@@ -16,7 +16,6 @@ extension TabBarController
         case sources
         case myApps
         case browse
-        case settings
     }
 }
 
@@ -25,12 +24,15 @@ final class TabBarController: UITabBarController
     private var initialSegue: (identifier: String, sender: Any?)?
     
     private var _viewDidAppear = false
+    private var lastShowsTabLabels: Bool?
+    private var settingsController: UIViewController?
     
     private var sourcesViewController: SourcesViewController!
     
     required init?(coder aDecoder: NSCoder)
     {
         super.init(coder: aDecoder)
+        NotificationCenter.default.addObserver(self, selector: #selector(tabLabelsChanged), name: UserDefaults.didChangeNotification, object: nil)
         
         NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.importApp(_:)), name: AppDelegate.importAppDeepLinkNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(TabBarController.presentSources(_:)), name: AppDelegate.addSourceDeepLinkNotification, object: nil)
@@ -43,18 +45,24 @@ final class TabBarController: UITabBarController
         super.viewDidLoad()
         debugLog("[TabBarController] viewDidLoad()")
         tabBar.tintColor = .altPrimary
+        if let settingsNavigation = viewControllers?.last as? UINavigationController,
+           settingsNavigation.viewControllers.first is SettingsViewController {
+            settingsController = settingsNavigation.viewControllers.first
+            settingsNavigation.setViewControllers([], animated: false)
+            setViewControllers(Array((viewControllers ?? []).dropLast()), animated: false)
+        }
         
         let tabs: [(String, String, String)] = [
             ("News", "text.bubble", "text.bubble.fill"),
             ("Sources", "square.stack.3d.up", "square.stack.3d.up.fill"),
             ("Apps", "square.grid.2x2", "square.grid.2x2.fill"),
-            ("Browse", "safari", "safari.fill"),
-            ("Settings", "slider.horizontal.3", "slider.horizontal.3")
+            ("Browse", "safari", "safari.fill")
         ]
         let configuration = UIImage.SymbolConfiguration(textStyle: .body)
         for (index, controller) in (viewControllers ?? []).enumerated() where index < tabs.count {
             let (title, image, selected) = tabs[index]
             controller.tabBarItem.title = (title == "News" || title == "Apps") ? title : NSLocalizedString(title, comment: "")
+            controller.tabBarItem.accessibilityLabel = controller.tabBarItem.title
             controller.tabBarItem.accessibilityIdentifier = "main-tab-\(index)"
             controller.tabBarItem.image = UIImage(systemName: image, withConfiguration: configuration)
             controller.tabBarItem.selectedImage = UIImage(systemName: selected, withConfiguration: configuration)
@@ -68,9 +76,49 @@ final class TabBarController: UITabBarController
             navigation.setViewControllers([MyAppsPagesViewController(installed: installed)], animated: false)
         }
         if UserDefaults.standard.bool(forKey: "zLoader.pendingContainerPage") { showContainers() }
+        #else
+        if let navigation = viewControllers?[Tab.myApps.rawValue] as? UINavigationController,
+           let installed = navigation.viewControllers.first {
+            installed.navigationItem.rightBarButtonItems = [makeSettingsButton()] + (installed.navigationItem.rightBarButtonItems ?? [])
+        }
         #endif
+        updateTabLabels()
     }
     
+    func makeSettingsButton() -> UIBarButtonItem {
+        let item = UIBarButtonItem(image: UIImage(systemName: "gearshape"), primaryAction: UIAction { [weak self] _ in
+            self?.showSettings()
+        })
+        item.accessibilityLabel = NSLocalizedString("Settings", comment: "")
+        item.accessibilityIdentifier = "my-apps-settings"
+        return item
+    }
+
+    func showSettings() {
+        guard let settingsController,
+              let navigation = viewControllers?[Tab.myApps.rawValue] as? UINavigationController else { return }
+        selectedIndex = Tab.myApps.rawValue
+        if navigation.viewControllers.contains(settingsController) {
+            navigation.popToViewController(settingsController, animated: true)
+        } else {
+            navigation.pushViewController(settingsController, animated: true)
+        }
+    }
+
+    @objc nonisolated private func tabLabelsChanged() {
+        Task { @MainActor [weak self] in self?.updateTabLabels() }
+    }
+
+    private func updateTabLabels() {
+        let showsLabels = UserDefaults.standard.object(forKey: "zLoader.showTabLabels") as? Bool ?? true
+        guard isViewLoaded, lastShowsTabLabels != showsLabels else { return }
+        lastShowsTabLabels = showsLabels
+        for controller in viewControllers ?? [] {
+            controller.tabBarItem.title = showsLabels ? controller.tabBarItem.accessibilityLabel : nil
+        }
+        tabBar.setNeedsLayout()
+    }
+
     override func viewDidAppear(_ animated: Bool)
     {
         super.viewDidAppear(animated)
@@ -138,6 +186,6 @@ private extension TabBarController
 
     @objc func openErrorLog(_ notification: Notification)
     {
-        self.selectedIndex = Tab.settings.rawValue
+        showSettings()
     }
 }

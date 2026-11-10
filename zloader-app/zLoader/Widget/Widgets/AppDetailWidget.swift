@@ -75,7 +75,7 @@ private struct AppDetailWidgetView: View
                                 
                                 Text(app.name.uppercased())
                                     .font(.system(size: 12, weight: .semibold, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .foregroundStyle(.primary)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.5)
                             }
@@ -94,7 +94,7 @@ private struct AppDetailWidgetView: View
                                     }
                                 }()
                                 
-                                Text("\(Text("Expires in\n").font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundColor(Color.white.opacity(0.45)))\(expirationText.font(.system(size: 15, weight: .semibold, design: .rounded)).foregroundColor(.white))")
+                                Text("\(Text("Expires in\n").font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(.secondary))\(expirationText.font(.system(size: 15, weight: .semibold, design: .rounded)).foregroundStyle(.primary))")
                                 .lineLimit(2)
                                 .lineSpacing(1.0)
                                 .minimumScaleFactor(0.5)
@@ -107,7 +107,7 @@ private struct AppDetailWidgetView: View
                                               endDate: app.expirationDate,
                                               currentDate: date)
                                         .font(.system(size: 20, weight: .semibold, design: .rounded))
-                                        .foregroundColor(Color.white)
+                                        .foregroundStyle(.primary)
                                         .opacity(0.8)
                                         .fixedSize(horizontal: true, vertical: false)
                                         .offset(x: 5)
@@ -128,10 +128,10 @@ private struct AppDetailWidgetView: View
                     Text("Open zLoader")
                         .font(.system(.subheadline, design: .rounded))
                         .fontWeight(.semibold)
-                        .foregroundColor(Color.white.opacity(0.8))
+                        .foregroundStyle(.primary)
                     Text("Launch app to update widget")
                         .font(.system(.caption2, design: .rounded))
-                        .foregroundColor(Color.white.opacity(0.5))
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding()
@@ -139,63 +139,13 @@ private struct AppDetailWidgetView: View
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .widgetBackground(
-            backgroundView(
-                icon: apps.first?.icon,
-                tintColor: apps.first?.tintColor
-            )
-        )
+        .widgetBackground(Color(uiColor: .systemBackground))
         .onAppear {
             debugLog("[AppDetailWidgetView] onAppear: isPlaceholder=\(isPlaceholder), appsCount=\(apps.count), firstApp=\(apps.first?.name ?? "none"), date=\(date)")
         }
     }
 
-    func backgroundView(icon: UIImage? = nil, tintColor: UIColor? = nil) -> some View
-    {
-        let defaultIcon = UIImage(named: "zLoader") ?? UIImage(systemName: "app.fill")!
-        let icon = icon ?? defaultIcon
-        let tintColor = tintColor ?? .gray
-        
-        let imageHeight = 60 as CGFloat
-        let saturation = 1.8
-        let blurRadius = 5 as CGFloat
-        let tintOpacity = 0.45
-        
-        // 1024x1024 images are not supported by previews but supported by device
-        // so we scale the image to 97% so as to reduce its actual size but not too much
-        // to somewhere below value, acceptable by previews ie < 1042x948
-        let scalingFactor = 0.97
-        
-        let resizedSize = CGSize(
-            width:  icon.size.width * scalingFactor,
-            height: icon.size.height * scalingFactor
-        )
-            
-        let resizedIcon = icon.resizing(to: resizedSize) ?? icon
-        
-        return ZStack(alignment: .topTrailing) {
-            // Blurred Image
-            GeometryReader { geometry in
-                ZStack {
-                    Image(uiImage: resizedIcon)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: imageHeight, height: imageHeight, alignment: .center)
-                        .saturation(saturation)
-                        .blur(radius: blurRadius, opaque: true)
-                        .scaleEffect(geometry.size.width / imageHeight, anchor: .center)
-                    
-                    Color(tintColor)
-                        .opacity(tintOpacity)
-                }
-            }
-            
-            Image("Badge")
-                .resizable()
-                .frame(width: 26, height: 26)
-                .padding()
-        }
-    }
+
 }
 
 // In tinted/clear mode: luminanceToAlpha converts pixel brightness → opacity so

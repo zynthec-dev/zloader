@@ -668,9 +668,9 @@ public extension StoreApp
     
     private static var zLoaderAppIconURL: URL {
         let iconNames = [
-            "AppIcon76x76@2x~ipad",
-            "AppIcon60x60@2x",
-            "AppIcon"
+            "zLoaderIcon76x76@2x~ipad",
+            "zLoaderIcon60x60@2x",
+            "zLoaderIcon60x60@3x"
         ]
         
         for iconName in iconNames {

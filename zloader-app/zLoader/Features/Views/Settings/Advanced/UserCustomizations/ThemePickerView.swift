@@ -3,14 +3,23 @@
 import SwiftUI
 
 struct ThemePickerView: View {
-    var onAppIcon: (() -> Void)? = nil
     @ObservedObject private var theme = ThemeManager.shared
     @State private var selectedLanguage = AppLanguage.selected
     @State private var showsLanguageRestart = false
+    @AppStorage("zLoader.showTabLabels") private var showTabLabels = true
 
     var body: some View {
         List {
             Section {
+                Picker(selection: $selectedLanguage) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.title).tag(language)
+                    }
+                } label: {
+                    SettingsEntryLabel(title: "Language", systemImage: "globe")
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("appearance-language")
                 Picker(selection: $theme.appearance) {
                     ForEach(AppAppearance.allCases) { appearance in
                         Text(appearance.title, tableName: "SettingsLayout").tag(appearance)
@@ -20,21 +29,11 @@ struct ThemePickerView: View {
                 }
                 .pickerStyle(.menu)
                 .accessibilityIdentifier("appearance-mode")
-                Picker(selection: $selectedLanguage) {
-                    ForEach(AppLanguage.allCases) { language in
-                        Text(language.title).tag(language)
-                    }
-                } label: {
-                    SettingsEntryLabel(title: "Language", systemImage: "globe")
+                Toggle(isOn: $showTabLabels) {
+                    SettingsEntryLabel(title: "Show Tab Labels", systemImage: "textformat")
                 }
-                .pickerStyle(.menu)
-                #if !os(tvOS)
-                if let onAppIcon {
-                    SwiftUI.Button(action: onAppIcon) { SettingsEntryLabel(title: "Change App Icon", systemImage: "app") }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("settings-change-app-icon")
-                }
-                #endif
+                .accessibilityIdentifier("appearance-tab-labels")
+
             }.zLoaderSettingsRows()
         }
         .navigationTitle("Appearance")

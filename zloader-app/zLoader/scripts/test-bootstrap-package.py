@@ -31,10 +31,7 @@ for internal in [False]:
         assert {pin['identity'].lower() for pin in resolved['pins']} <= {item['name'].lower() for item in components}
         assert info['CFBundleIcons']['CFBundlePrimaryIcon']['CFBundleIconName'] == 'zLoaderIcon'
         for key in ['CFBundleIcons', 'CFBundleIcons~ipad']:
-            alternates = info[key]['CFBundleAlternateIcons']
-            assert set(alternates) == {'BlueIcon', 'SnowIcon', 'DarkIcon'}
-            for name, item in alternates.items():
-                assert item['CFBundleIconName'] == name
+            assert not info[key].get('CFBundleAlternateIcons')
         assert {'LiveContainer', 'SideSign', 'litehook', 'ZSign / Feather', 'Substrate compatibility headers'} <= {item['name'] for item in components}
         assert all(item['notices'] and all(notice['text'].strip() for notice in item['notices']) for item in components)
         assert not any('zLoaderTunnelPayload' in name for name in archive.namelist())
@@ -44,7 +41,7 @@ for internal in [False]:
         host = Path(folder) / 'Payload/zLoader.app'
         assets = json.loads(subprocess.check_output(['assetutil', '--info', str(host / 'Assets.car')]))
         layered = {item.get('Name') for item in assets if item.get('AssetType') == 'IconImageStack'}
-        assert {'zLoaderIcon', 'BlueIcon', 'SnowIcon', 'DarkIcon'} <= layered
+        assert layered == {'zLoaderIcon'}
         declared = plistlib.loads(subprocess.check_output(['codesign', '-d', '--entitlements', '-', '--xml', str(host)], stderr=subprocess.DEVNULL))
         assert ('com.apple.developer.networking.networkextension' in declared) == internal
         assert declared['com.apple.security.application-groups'] == ['group.com.zynthec.zLoader']

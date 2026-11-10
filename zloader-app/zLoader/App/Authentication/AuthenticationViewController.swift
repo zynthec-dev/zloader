@@ -1,292 +1,108 @@
-//
-//  AuthenticationViewController.swift
-//  ZLoader
-//
-//  Created by Riley Testut on 9/5/19.
-//  Copyright © 2019 Riley Testut. All rights reserved.
-//
-
-@preconcurrency import UIKit
-
+// Original authentication flow: Riley Testut, 2019; native form adaptation: zLoader.
+import UIKit
+import SwiftUI
 import SideSign
 
-final class AuthenticationViewController: UIViewController
-{
+@MainActor
+final class AppleSignInFormState: ObservableObject {
+    @Published var isSubmitting = false
+    @Published var error: String?
+}
+
+final class AuthenticationViewController: UIViewController {
     var authenticationHandler: ((String, String, @escaping (Result<(ALTAccount, ALTAppleAPISession), Error>) -> Void) -> Void)?
     var completionHandler: (((ALTAccount, ALTAppleAPISession, String)?) -> Void)?
-    
-    private weak var toastView: ToastView?
-    
-    @IBOutlet private var appleIDTextField: UITextField!
-    @IBOutlet private var passwordTextField: UITextField!
-    @IBOutlet private var signInButton: UIButton!
-    
-    @IBOutlet private var appleIDBackgroundView: UIView!
-    @IBOutlet private var passwordBackgroundView: UIView!
-    
-    @IBOutlet private var scrollView: UIScrollView!
-    @IBOutlet private var contentStackView: UIStackView!
-    
-    override func viewDidLoad()
-    {
+    private let state = AppleSignInFormState()
+
+    override func viewDidLoad() {
         super.viewDidLoad()
-        
-        // fetch anisette servers asap when loading Auth Screen (if list is empty)
-        Task {
-            if await AnisetteServersManager.shared.getActiveServerURLs().isEmpty {
-                let sourceURL = UserDefaults.standard.menuAnisetteList
-                do {
-                    _ = try await AnisetteServersManager.shared.syncWithRemote(sourceURLString: sourceURL, forceRemote: true)
-                    debugLog("AuthenticationViewController: Server list refresh request completed for sourceURL: \(sourceURL)")
-                } catch {
-                    debugLog("AuthenticationViewController: Server list refresh request Failed for sourceURL: \(sourceURL) Error: \(error)")
-                }
-            }
-        }
-        
-        self.signInButton.activityIndicatorView.style = .medium
-        self.signInButton.activityIndicatorView.color = UIColor.altPrimary.contrastingText
-        self.appleIDBackgroundView.backgroundColor = .settingsCard
-        self.passwordBackgroundView.backgroundColor = .settingsCard
-        self.appleIDTextField.textColor = .label
-        self.passwordTextField.textColor = .label
-        
-        for view in [self.appleIDBackgroundView!, self.passwordBackgroundView!, self.signInButton!]
-        {
-            #if !os(tvOS)
-            view.clipsToBounds = true
-            #endif
-            view.layer.cornerRadius = 16
-        }
-
-        self.appleIDTextField.autocapitalizationType = .none
-        self.appleIDTextField.autocorrectionType = .no
-        self.appleIDTextField.spellCheckingType = .no
-        self.appleIDTextField.smartQuotesType = .no
-        self.appleIDTextField.smartDashesType = .no
-        self.appleIDTextField.smartInsertDeleteType = .no
-        self.appleIDTextField.keyboardType = .emailAddress
-        self.appleIDTextField.textContentType = .username
-
-        self.passwordTextField.autocapitalizationType = .none
-        self.passwordTextField.autocorrectionType = .no
-        self.passwordTextField.spellCheckingType = .no
-        self.passwordTextField.smartQuotesType = .no
-        self.passwordTextField.smartDashesType = .no
-        self.passwordTextField.smartInsertDeleteType = .no
-        self.passwordTextField.textContentType = .password
-
-        #if os(tvOS)
-        self.appleIDBackgroundView.backgroundColor = .clear
-        self.passwordBackgroundView.backgroundColor = .clear
-        self.appleIDBackgroundView.isUserInteractionEnabled = true
-        self.passwordBackgroundView.isUserInteractionEnabled = true
-        self.appleIDTextField.borderStyle = .roundedRect
-        self.passwordTextField.borderStyle = .roundedRect
-        #endif
-
-        if (view.window?.windowScene?.screen.isExtraCompactHeight ?? (view.bounds.height < 600))
-        {
-            self.contentStackView.spacing = 20
-        }
-        
-        self.appleIDTextField.delegate = self
-        self.passwordTextField.delegate = self
-
-        NotificationCenter.default.addObserver(self, selector: #selector(AuthenticationViewController.textFieldDidChangeText(_:)), name: UITextField.textDidChangeNotification, object: self.appleIDTextField)
-        NotificationCenter.default.addObserver(self, selector: #selector(AuthenticationViewController.textFieldDidChangeText(_:)), name: UITextField.textDidChangeNotification, object: self.passwordTextField)
-        
-        self.update()
-    }
-    
-    override func viewDidDisappear(_ animated: Bool)
-    {
-        super.viewDidDisappear(animated)
-        
-        self.signInButton.isIndicatingActivity = false
-        self.toastView?.dismiss()
-    }
-
-    override var keyCommands: [UIKeyCommand]? {
-        return [
-            UIKeyCommand(input: "\t", modifierFlags: [], action: #selector(handleTabKey(_:))),
-            UIKeyCommand(input: "\t", modifierFlags: .shift, action: #selector(handleShiftTabKey(_:)))
-        ]
-    }
-
-    @objc private func handleTabKey(_ command: UIKeyCommand) {
-        if self.appleIDTextField.isFirstResponder {
-            self.passwordTextField.becomeFirstResponder()
-        } else if self.passwordTextField.isFirstResponder {
-            self.appleIDTextField.becomeFirstResponder()
-        }
-    }
-
-    @objc private func handleShiftTabKey(_ command: UIKeyCommand) {
-        if self.passwordTextField.isFirstResponder {
-            self.appleIDTextField.becomeFirstResponder()
-        } else if self.appleIDTextField.isFirstResponder {
-            self.passwordTextField.becomeFirstResponder()
-        }
-    }
-}
-
-private extension AuthenticationViewController
-{
-    func update()
-    {
-        self.signInButton.backgroundColor = .altPrimary
-        self.signInButton.setTitleColor(UIColor.altPrimary.contrastingText, for: .normal)
-        self.signInButton.setTitleColor(UIColor.altPrimary.contrastingText, for: .disabled)
-        if let _ = self.validate()
-        {
-            self.signInButton.isEnabled = true
-            self.signInButton.alpha = 1.0
-        }
-        else
-        {
-            self.signInButton.isEnabled = false
-            self.signInButton.alpha = 0.6
-        }
-    }
-    
-    func validate() -> (String, String)?
-    {
-        guard
-            let emailAddress = self.appleIDTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines), !emailAddress.isEmpty,
-            let password = self.passwordTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines), !password.isEmpty
-        else { return nil }
-        
-        return (emailAddress, password)
-    }
-}
-
-private extension AuthenticationViewController
-{
-    @IBAction func authenticate()
-    {
-        guard let (emailAddress, password) = self.validate() else { return }
-        
-        self.appleIDTextField.resignFirstResponder()
-        self.passwordTextField.resignFirstResponder()
-        
-        self.signInButton.isIndicatingActivity = true
-        
-        self.authenticationHandler?(emailAddress, password) { (result) in
-            switch result
-            {
-            case .failure(DeveloperPortalError.userCancelled):
-                debugLog("AuthenticationViewController: Two-factor authentication cancelled by user.")
-                DispatchQueue.main.async {
-                    self.signInButton.isIndicatingActivity = false
-                }
-
-            case .failure(DeveloperPortalError.accountRepairRequired):
-                debugLog("AuthenticationViewController: Account repair cancelled by user.")
-                DispatchQueue.main.async {
-                    self.signInButton.isIndicatingActivity = false
-                }
-
-            case .failure(let error as NSError):
-                debugLog("AuthenticationViewController: Authentication failed with error: \(error)")
-                DispatchQueue.main.async {
-                    let error = error.withLocalizedTitle(NSLocalizedString("Failed to Sign In", comment: ""))
-                    let toastView = ToastView(error: error)
-                    toastView.show(in: self)
-                    toastView.backgroundColor = .white
-                    toastView.textLabel.textColor = .altPrimary
-                    toastView.detailTextLabel.textColor = .altPrimary
-                    self.toastView = toastView
-                    
-                    self.signInButton.isIndicatingActivity = false
-                }
-                
-            case .success((let account, let session)):
-                DispatchQueue.main.async {
-                    UIView.performWithoutAnimation {
-                        let title = NSLocalizedString("Authenticated", comment: "")
-                        let image = UIImage(systemName: "checkmark.circle.fill")
-                        self.signInButton.setTitle(title, for: .normal)
-                        self.signInButton.setImage(image, for: .normal)
-                        self.signInButton.isIndicatingActivity = false
-                        self.signInButton.layoutIfNeeded()
+        navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in
+            self?.completionHandler?(nil)
+        })
+        navigationItem.leftBarButtonItem?.accessibilityIdentifier = "auth-close"
+        let host = ZLoaderHostingController(rootView: AppleSignInForm(state: state) { [weak self] email, password in
+            guard let self, let authenticate = self.authenticationHandler else { return }
+            self.navigationItem.leftBarButtonItem?.isEnabled = false
+            self.state.isSubmitting = true
+            self.state.error = nil
+            authenticate(email, password) { [weak self] result in
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.navigationItem.leftBarButtonItem?.isEnabled = true
+                    self.state.isSubmitting = false
+                    switch result {
+                    case .failure(let error): self.state.error = error.localizedDescription
+                    case .success(let (account, session)): self.completionHandler?((account, session, password))
                     }
                 }
-                self.completionHandler?((account, session, password))
             }
-            
-            DispatchQueue.main.async {
-                self.scrollView.setContentOffset(CGPoint(x: 0, y: -self.view.safeAreaInsets.top), animated: true)
-            }
-        }
-    }
-    
-    @IBAction func cancel(_ sender: UIBarButtonItem)
-    {
-        self.dismiss(animated: true) { [weak self] in
-            self?.completionHandler?(nil)
-        }
+        }, usesGlass: false)
+        addChild(host)
+        host.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(host.view)
+        NSLayoutConstraint.activate([
+            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            host.view.topAnchor.constraint(equalTo: view.topAnchor),
+            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+        host.didMove(toParent: self)
     }
 }
 
-extension AuthenticationViewController: UITextFieldDelegate
-{
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool
-    {
-        switch textField
-        {
-        case self.appleIDTextField: self.passwordTextField.becomeFirstResponder()
-        case self.passwordTextField: self.authenticate()
-        default: break
-        }
-        
-        self.update()
-        
-        return false
-    }
+private struct AppleSignInForm: View {
+    @ObservedObject var state: AppleSignInFormState
+    let submit: (String, String) -> Void
+    @State private var email = ""
+    @State private var password = ""
 
-    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool
-    {
-        if string == "\t"
-        {
-            switch textField
-            {
-            case self.appleIDTextField: self.passwordTextField.becomeFirstResponder()
-            case self.passwordTextField: self.appleIDTextField.becomeFirstResponder()
-            default: break
+    var body: some View {
+        Form {
+            Section {
+                Text("Welcome to zLoader.", tableName: "AuthenticationUI").font(.largeTitle.bold())
+                Text("Sign in with your Apple Account to get started.", tableName: "AuthenticationUI").foregroundStyle(.secondary)
             }
-            return false
+            Section {
+                TextField(String(localized: "Apple Account", table: "AuthenticationUI"), text: $email)
+                    .textContentType(.username)
+                    .autocorrectionDisabled()
+                    #if !os(tvOS)
+                    .textInputAutocapitalization(.never)
+                    .keyboardType(.emailAddress)
+                    #endif
+                    .accessibilityIdentifier("auth-email")
+                SecureField(String(localized: "Password", table: "AuthenticationUI"), text: $password)
+                    .textContentType(.password)
+                    .accessibilityIdentifier("auth-password")
+            }
+            if let error = state.error {
+                Section {
+                    Label(error, systemImage: "exclamationmark.circle")
+                        .foregroundStyle(.red)
+                        .accessibilityIdentifier("auth-error")
+                }
+            }
+            Section {
+                SwiftUI.Button {
+                    submit(email.trimmingCharacters(in: .whitespacesAndNewlines), password)
+                } label: {
+                    HStack {
+                        if state.isSubmitting { ProgressView() }
+                        Text("Sign In", tableName: "AuthenticationUI")
+                    }.frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(Color(uiColor: UIColor.defaultAltPrimary.contrastingText))
+                .controlSize(.large)
+                .disabled(state.isSubmitting || email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty)
+                .accessibilityIdentifier("auth-sign-in")
+            }
+            Section {
+                Text("Your credentials are stored in this device’s Keychain and sent only to Apple for authentication.", tableName: "AuthenticationUI")
+                    .foregroundStyle(.secondary)
+            } header: { Text("Why do we need this?", tableName: "AuthenticationUI") }
         }
-        return true
+        .navigationTitle(String(localized: "Apple Account", table: "AuthenticationUI"))
+        .disabled(state.isSubmitting)
     }
-    
-    func textFieldDidBeginEditing(_ textField: UITextField)
-    {
-        guard (view.window?.windowScene?.screen.isExtraCompactHeight ?? (view.bounds.height < 600)) else { return }
-        
-        // Position all the controls within visible frame.
-        var contentOffset = self.scrollView.contentOffset
-        contentOffset.y = 44
-        self.scrollView.setContentOffset(contentOffset, animated: true)
-    }
-}
-
-extension AuthenticationViewController
-{
-    @objc func textFieldDidChangeText(_ notification: Notification)
-    {
-        self.update()
-    }
-
-    #if os(tvOS)
-    @objc private func focusAppleID()
-    {
-        self.appleIDTextField.becomeFirstResponder()
-    }
-    
-    @objc private func focusPassword()
-    {
-        self.passwordTextField.becomeFirstResponder()
-    }
-    #endif
 }

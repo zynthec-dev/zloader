@@ -14,6 +14,7 @@ struct OnboardingView: View {
     var onFinish: (() -> Void)? = nil
     @AppStorage("zLoader.onboarding.currentStep") private var currentStep = 0
     private let totalSteps = 5
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -29,28 +30,28 @@ struct OnboardingView: View {
                     .padding(.top, 8)
 
                 TabView(selection: $currentStep) {
-                    WelcomeStep(onNext: { currentStep += 1 })
+                    OnboardingPage { WelcomeStep(onNext: { currentStep += 1 }) }
                         .tag(0)
 
                     ExternalLocalTunnelStep(onNext: { currentStep += 1 })
                         .tag(1)
 
-                    PairingFileStep(onNext: { currentStep += 1 })
+                    OnboardingPage { PairingFileStep(onNext: { currentStep += 1 }) }
                         .tag(2)
 
-                    AppleIDStep(onNext: { currentStep = 4 })
+                    OnboardingPage { AppleIDStep(onNext: { currentStep = 4 }) }
                         .tag(3)
 
-                    CompleteStep(onFinish: complete)
+                    OnboardingPage { CompleteStep(onFinish: complete) }
                         .tag(4)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                .animation(.easeInOut(duration: 0.25), value: currentStep)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: currentStep)
                 #if !os(tvOS)
                     .highPriorityGesture(
                         DragGesture().onEnded { value in
                             if value.translation.width > 50, currentStep > 0, currentStep < totalSteps - 1 {
-                                withAnimation(.easeInOut(duration: 0.25)) {
+                                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
                                     currentStep -= 1
                                 }
                             }
@@ -78,14 +79,13 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .zLoaderGlassSurface()
             .clipShape(Capsule())
 
             if currentStep > 0 && currentStep < totalSteps - 1 {
                 HStack {
                     SwiftUI.Button(action: { currentStep -= 1 }) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.body.weight(.semibold))
                             .foregroundColor(.accentColor)
                             .frame(width: 32, height: 32)
                     }
@@ -104,15 +104,27 @@ struct OnboardingView: View {
     }
 }
 
+private struct OnboardingPage<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+    var body: some View {
+        GeometryReader { geometry in
+            ScrollView {
+                content().frame(maxWidth: .infinity, minHeight: geometry.size.height)
+            }
+        }
+    }
+}
+
 private struct WelcomeStep: View {
     let onNext: () -> Void
     @State private var isBreathing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
 
-            Image(uiImage: UIImage(named: "AppIcon") ?? UIImage(named: "AppIcon60x60") ?? UIImage(systemName: "app.fill")!)
+            Image("AppBrand")
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 96, height: 96)
@@ -120,11 +132,11 @@ private struct WelcomeStep: View {
                 .shadow(color: Color.black.opacity(0.15), radius: 8, x: 0, y: 4)
                 .scaleEffect(isBreathing ? 1.05 : 1.0)
                 .animation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: isBreathing)
-                .onAppear { isBreathing = true }
+                .onAppear { isBreathing = !reduceMotion }
 
             VStack(spacing: 8) {
                 Text(NSLocalizedString("Welcome to zLoader", comment: ""))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
 
                 Text(NSLocalizedString("Sideload and refresh apps directly on your device, untethered from a computer.", comment: ""))
@@ -168,12 +180,11 @@ private struct WelcomeStep: View {
             SwiftUI.Button(action: onNext) {
                 Text(NSLocalizedString("Get Started", comment: ""))
                     .font(.headline)
-                    .foregroundColor(Color(uiColor: UIColor.altPrimary.contrastingText))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .zLoaderGlassSurface(cornerRadius: 14, interactive: true, prominent: true)
-                    .cornerRadius(14)
             }
+            .buttonStyle(.borderedProminent)
+                .foregroundStyle(Color(uiColor: UIColor.defaultAltPrimary.contrastingText))
+            .controlSize(.large)
             .frame(maxWidth: 420)
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
@@ -183,7 +194,7 @@ private struct WelcomeStep: View {
     private func featureRow(icon: String, color: Color, title: String, description: String) -> some View {
         HStack(alignment: .top, spacing: 16) {
             Image(systemName: icon)
-                .font(.system(size: 24))
+                .font(.title2)
                 .foregroundColor(color)
                 .frame(width: 32, height: 32)
 
@@ -220,7 +231,7 @@ private struct PairingFileStep: View {
 
             VStack(spacing: 8) {
                 Text(NSLocalizedString("Pairing File", comment: ""))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.largeTitle.bold())
 
                 Text(String(
                     format: NSLocalizedString("Pair wirelessly on your device, or import an existing pairing file, to connect zLoader to %@ device services.", comment: ""),
@@ -249,11 +260,11 @@ private struct PairingFileStep: View {
                         SwiftUI.Button(action: { isShowingWirelessPairing = true }) {
                             Label("Self-Pairing", systemImage: "antenna.radiowaves.left.and.right")
                                 .font(.headline)
-                                .foregroundStyle(Color(uiColor: UIColor.altPrimary.contrastingText))
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .zLoaderGlassSurface(cornerRadius: 12, interactive: true, prominent: true)
                         }
+                        .buttonStyle(.borderedProminent)
+                .foregroundStyle(Color(uiColor: UIColor.defaultAltPrimary.contrastingText))
+                        .controlSize(.large)
                     }
 
                     SwiftUI.Button(action: { isShowingFilePicker = true }) {
@@ -267,8 +278,7 @@ private struct PairingFileStep: View {
                         .foregroundColor(.accentColor)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .zLoaderGlassSurface()
-                        .cornerRadius(12)
+                                    .cornerRadius(12)
                     }
 
                     SwiftUI.Button(action: {
@@ -297,12 +307,11 @@ private struct PairingFileStep: View {
                 SwiftUI.Button(action: onNext) {
                     Text(NSLocalizedString("Continue", comment: ""))
                         .font(.headline)
-                        .foregroundColor(Color(uiColor: UIColor.altPrimary.contrastingText))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .zLoaderGlassSurface(cornerRadius: 14, interactive: true, prominent: true)
-                        .cornerRadius(14)
                 }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(Color(uiColor: UIColor.defaultAltPrimary.contrastingText))
+                .controlSize(.large)
                 .disabled(!hasPairingFile)
 
                 if !hasPairingFile {
@@ -383,7 +392,7 @@ private struct ExternalLocalTunnelStep: View {
 
                         if isConnected {
                             Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 24))
+                                .font(.title2)
                                 .foregroundColor(.green)
                             #if !os(tvOS)
                                 .background(Circle().fill(Color(uiColor: .settingsBackground)))
@@ -398,7 +407,7 @@ private struct ExternalLocalTunnelStep: View {
 
                     VStack(spacing: 8) {
                         Text(NSLocalizedString("External Local VPN Tunnel", comment: ""))
-                            .font(.system(size: 28, weight: .bold))
+                            .font(.largeTitle.bold())
 
                         Text(NSLocalizedString("An external local VPN tunnel is required for pairing, installation and refresh. Enable a compatible tunnel in your preferred VPN app. This status checks the device service at the tunnel IP; you can continue even when it is not reachable yet.", comment: ""))
                             .font(.subheadline)
@@ -438,12 +447,11 @@ private struct ExternalLocalTunnelStep: View {
                         SwiftUI.Button(action: onNext) {
                             Text(NSLocalizedString("Continue", comment: ""))
                                 .font(.headline)
-                                .foregroundColor(Color(uiColor: UIColor.altPrimary.contrastingText))
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .zLoaderGlassSurface(cornerRadius: 14, interactive: true, prominent: true)
-                                .cornerRadius(14)
                         }
+                        .buttonStyle(.borderedProminent)
+                .foregroundStyle(Color(uiColor: UIColor.defaultAltPrimary.contrastingText))
+                        .controlSize(.large)
                     }
                     .frame(maxWidth: 420)
                     .padding(.horizontal, 24)
@@ -498,7 +506,7 @@ private struct AppleIDStep: View {
 
             VStack(spacing: 8) {
                 Text(NSLocalizedString("Apple ID", comment: ""))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.largeTitle.bold())
 
                 Text(NSLocalizedString("An Apple Account is optional. You can browse sources, download IPAs and sign apps using an imported certificate with its private key and matching provisioning profiles.", comment: ""))
                     .font(.subheadline)
@@ -549,12 +557,12 @@ private struct AppleIDStep: View {
                         Text(NSLocalizedString("Sign In with Apple ID", comment: ""))
                     }
                     .font(.headline)
-                    .foregroundColor(Color(uiColor: UIColor.altPrimary.contrastingText))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .zLoaderGlassSurface(cornerRadius: 14, interactive: true, prominent: true)
                     .cornerRadius(12)
                 }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(Color(uiColor: UIColor.defaultAltPrimary.contrastingText))
+                .controlSize(.large)
                 .disabled(isSigningIn)
                 .frame(maxWidth: 420)
                 .padding(.horizontal, 32)
@@ -574,12 +582,11 @@ private struct AppleIDStep: View {
                 SwiftUI.Button(action: onNext) {
                     Text(NSLocalizedString(isAuthenticated ? "Continue" : "Continue Without Apple Account", comment: ""))
                         .font(.headline)
-                        .foregroundColor(Color(uiColor: UIColor.altPrimary.contrastingText))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .zLoaderGlassSurface(cornerRadius: 14, interactive: true, prominent: true)
-                        .cornerRadius(14)
                 }
+                .buttonStyle(.borderedProminent)
+                .foregroundStyle(Color(uiColor: UIColor.defaultAltPrimary.contrastingText))
+                .controlSize(.large)
                 .disabled(isSigningIn)
 
                 SwiftUI.Button(action: onNext) {
@@ -621,7 +628,7 @@ private struct CompleteStep: View {
                 Text(hasPairingFile
                     ? NSLocalizedString("You're All Set!", comment: "")
                     : NSLocalizedString("Setup Incomplete", comment: ""))
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.largeTitle.bold())
 
                 Text(hasPairingFile
                     ? NSLocalizedString("zLoader setup is complete. You can now install and refresh apps.", comment: "")
@@ -648,7 +655,6 @@ private struct CompleteStep: View {
                 )
             }
             .padding(16)
-            .zLoaderGlassSurface()
             .cornerRadius(16)
             .frame(maxWidth: 420)
             .padding(.horizontal, 24)
@@ -658,12 +664,11 @@ private struct CompleteStep: View {
             SwiftUI.Button(action: onFinish) {
                 Text(NSLocalizedString("Open zLoader", comment: ""))
                     .font(.headline)
-                    .foregroundColor(Color(uiColor: UIColor.altPrimary.contrastingText))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .zLoaderGlassSurface(cornerRadius: 14, interactive: true, prominent: true)
-                    .cornerRadius(14)
             }
+            .buttonStyle(.borderedProminent)
+                .foregroundStyle(Color(uiColor: UIColor.defaultAltPrimary.contrastingText))
+            .controlSize(.large)
             .frame(maxWidth: 420)
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
@@ -674,7 +679,7 @@ private struct CompleteStep: View {
         HStack(spacing: 12) {
             Image(systemName: isConfigured ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
                 .foregroundColor(isConfigured ? .green : .orange)
-                .font(.system(size: 20))
+                .font(.title3)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)

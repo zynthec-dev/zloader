@@ -78,7 +78,7 @@ Following us on social media allows us to give quick updates and spread the word
                             <subviews>
                                 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="yEi-L6-kQ8">
                                     <rect key="frame" x="0.0" y="0.0" width="343" height="51"/>
-                                    <color key="backgroundColor" name="SettingsHighlighted"/>
+                                    <color key="backgroundColor" systemColor="tertiarySystemGroupedBackgroundColor"/>
                                     <constraints>
                                         <constraint firstAttribute="height" constant="51" id="l4o-vb-cMy"/>
                                     </constraints>
@@ -89,7 +89,7 @@ Following us on social media allows us to give quick updates and spread the word
                                 </button>
                                 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="hov-Ce-LaM" userLabel="Twitter Button">
                                     <rect key="frame" x="0.0" y="64" width="343" height="51"/>
-                                    <color key="backgroundColor" name="SettingsHighlighted"/>
+                                    <color key="backgroundColor" systemColor="tertiarySystemGroupedBackgroundColor"/>
                                     <constraints>
                                         <constraint firstAttribute="height" constant="51" id="m0M-GX-KKG"/>
                                     </constraints>
@@ -100,7 +100,7 @@ Following us on social media allows us to give quick updates and spread the word
                                 </button>
                                 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="VdY-7Q-amF" userLabel="Twitter Button">
                                     <rect key="frame" x="0.0" y="128" width="343" height="51"/>
-                                    <color key="backgroundColor" name="SettingsHighlighted"/>
+                                    <color key="backgroundColor" systemColor="tertiarySystemGroupedBackgroundColor"/>
                                     <constraints>
                                         <constraint firstAttribute="height" constant="51" id="kDo-b8-6tZ"/>
                                     </constraints>

@@ -461,18 +461,9 @@ public struct InfoPlistCustomizationCoreView: View {
 
     private var headerView: some View {
         HStack(spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(LinearGradient(
-                        colors: [Color.blue.opacity(0.85), Color.purple.opacity(0.85)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
-                    .frame(width: 36, height: 36)
-                Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.white)
-            }
+            Image(systemName: "slider.horizontal.3")
+                .font(.title2)
+                .foregroundStyle(.tint)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Customize Info.plist")
@@ -693,7 +684,7 @@ public struct InfoPlistCustomizationCoreView: View {
                             .foregroundColor(.secondary)
                     }
                 }
-                .toggleStyle(SwitchToggleStyle(tint: .blue))
+                .toggleStyle(.switch)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
 
@@ -709,7 +700,7 @@ public struct InfoPlistCustomizationCoreView: View {
                             .foregroundColor(.secondary)
                     }
                 }
-                .toggleStyle(SwitchToggleStyle(tint: .blue))
+                .toggleStyle(.switch)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
             }
@@ -865,32 +856,13 @@ public struct InfoPlistCustomizationCoreView: View {
     }
 
     private var actionBar: some View {
-        HStack(spacing: 12) {
-            SwiftUI.Button(action: onCancel) {
-                Text("Cancel")
-                    .font(.system(size: 16, weight: .medium))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(Color(UIColor.tertiarySystemGroupedBackground))
-                    .foregroundColor(.secondary)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            }
-            .buttonStyle(.plain)
-
-            SwiftUI.Button(action: handleProceed) {
-                Text("Proceed")
-                    .font(.system(size: 16, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(Color.blue)
-                    .foregroundColor(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            }
-            .buttonStyle(.plain)
+        HStack {
+            SwiftUI.Button("Cancel", action: onCancel).buttonStyle(.bordered)
+            SwiftUI.Button("Proceed", action: handleProceed).buttonStyle(.borderedProminent)
+                .foregroundStyle(Color(uiColor: UIColor.defaultAltPrimary.contrastingText))
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
-        .background(Color(UIColor.secondarySystemGroupedBackground))
+        .controlSize(.large)
+        .padding()
     }
 
     private var addKeySheet: some View {

@@ -1401,6 +1401,10 @@ extension SettingsViewController {
 
     private func selectMain(_ row: MainRow) {
         switch row {
+        case .help:
+            let storyboard = UIStoryboard(name: "Authentication", bundle: nil)
+            let controller = storyboard.instantiateViewController(withIdentifier: "instructionsViewController")
+            navigationController?.pushViewController(controller, animated: true)
         case .customizations: pushSettings(UserCustomizationsView(), title: NSLocalizedString("User Customizations", comment: ""))
         case .signIn: signIn()
         case .certificates: navigationController?.pushSigningView(CertificatesView(presentingViewController: self))
@@ -1408,10 +1412,7 @@ extension SettingsViewController {
             if activeTeam?.type.isPaid == true { pushSettings(DeveloperServicesView(presentingViewController: self), title: NSLocalizedString("Apple Developer Portal", comment: "")) }
         case .verification: resolvePendingAccountActions()
         case .appearance:
-            pushSettings(ThemePickerView(onAppIcon: { [weak self] in
-                guard let self, let controller = self.storyboard?.instantiateViewController(withIdentifier: "appIconSettings") else { return }
-                self.navigationController?.pushViewController(controller, animated: true)
-            }), title: NSLocalizedString("Appearance", comment: ""))
+            pushSettings(ThemePickerView(), title: NSLocalizedString("Appearance", comment: ""))
         case .storage:
                 verboseLog("[SettingsVC] Storage Explorer selected")
                 StorageExplorerView.clearCache()

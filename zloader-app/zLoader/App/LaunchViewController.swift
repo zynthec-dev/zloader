@@ -24,6 +24,13 @@ final class LaunchViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         debugLog("[LaunchViewController] viewDidLoad()")
+        #if targetEnvironment(simulator)
+        if let preview = AuthenticationUIPreview.makeController() {
+            didFinishLaunching = true
+            embed(child: preview)
+            return
+        }
+        #endif
         destinationViewController = storyboard!.instantiateViewController(withIdentifier: "tabBarController") as? TabBarController
 
         #if !os(tvOS)
@@ -211,7 +218,7 @@ final class LaunchViewController: UIViewController {
         // Set initial alpha for fade-in
         destinationVC.view.alpha = 0
 
-        UIView.transition(with: view, duration: 0.3, options: .transitionCrossDissolve) { [self] in
+        UIView.transition(with: view, duration: UIAccessibility.isReduceMotionEnabled ? 0 : 0.3, options: .transitionCrossDissolve) { [self] in
             for child in self.children where child !== destinationVC {
                 child.view.alpha = 0
             }

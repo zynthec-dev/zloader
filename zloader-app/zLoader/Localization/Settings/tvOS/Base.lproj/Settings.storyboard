@@ -229,7 +229,6 @@
                                             <userDefinedRuntimeAttribute type="boolean" keyPath="isSelectable" value="YES"/>
                                         </userDefinedRuntimeAttributes>
                                         <connections>
-                                            <segue destination="1z3-Yk-n8E" kind="show" identifier="" id="7I2-qT-zAU"/>
                                         </connections>
                                     </tableViewCell>
                                 </cells>
@@ -1370,7 +1369,7 @@
                         <autoresizingMask key="autoresizingMask"/>
                         <edgeInsets key="layoutMargins" top="8" left="20" bottom="8" right="8"/>
                         <color key="tintColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                        <color key="barTintColor" name="SettingsBackground"/>
+                        <color key="barTintColor" systemColor="systemGroupedBackgroundColor"/>
                         <textAttributes key="titleTextAttributes">
                             <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         </textAttributes>
@@ -1572,31 +1571,7 @@ Settings by i cons from the Noun Project</string>
             <point key="canvasLocation" x="1697" y="313"/>
         </scene>
         <!--Alt App Icons View Controller-->
-        <scene sceneID="8H5-Rg-ZU9">
-            <objects>
-                <collectionViewController storyboardIdentifier="appIconSettings" id="1z3-Yk-n8E" customClass="AltAppIconsViewController" customModule="zLoader" customModuleProvider="target" sceneMemberID="viewController">
-                    <collectionView key="view" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" id="zTl-Tz-PHw">
-                        <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <color key="backgroundColor" systemColor="systemGroupedBackgroundColor"/>
-                        <collectionViewFlowLayout key="collectionViewLayout" automaticEstimatedItemSize="YES" minimumLineSpacing="10" minimumInteritemSpacing="10" id="DJ5-Iz-A0S">
-                            <size key="itemSize" width="128" height="128"/>
-                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
-                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
-                            <inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/>
-                        </collectionViewFlowLayout>
-                        <cells/>
-                        <connections>
-                            <outlet property="dataSource" destination="1z3-Yk-n8E" id="Sd9-60-o9d"/>
-                            <outlet property="delegate" destination="1z3-Yk-n8E" id="vhA-fl-v1W"/>
-                        </connections>
-                    </collectionView>
-                    <navigationItem key="navigationItem" id="bcE-2v-ft3"/>
-                </collectionViewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="wxS-B5-ogA" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="1697" y="-1335"/>
-        </scene>
+
         <!--Support us-->
         <scene sceneID="Lnh-9P-HnL">
             <objects>

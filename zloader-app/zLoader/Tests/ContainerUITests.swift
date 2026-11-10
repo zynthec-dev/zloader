@@ -34,22 +34,22 @@ final class ContainerUITests: XCTestCase {
         let pages = app.segmentedControls["my-apps-pages"]
         XCTAssertTrue(pages.waitForExistence(timeout: 10))
         attach("installed-app-grid")
-        pages.buttons["Apps in Containern"].tap()
+        pages.buttons["App-Container"].tap()
         XCTAssertTrue(app.buttons["Container sortieren"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label IN %@", ["Install App", "App installieren"])).count, 1)
         attach("container-page")
-        pages.buttons["Installierte Apps"].tap()
+        pages.buttons["Auf dem Gerät"].tap()
         XCTAssertFalse(app.buttons["discover-ipa-library"].exists)
         app.swipeLeft()
-        XCTAssertTrue(pages.buttons["Apps in Containern"].isSelected)
+        XCTAssertTrue(pages.buttons["App-Container"].isSelected)
         app.swipeRight()
-        XCTAssertTrue(pages.buttons["Installierte Apps"].isSelected)
+        XCTAssertTrue(pages.buttons["Auf dem Gerät"].isSelected)
         app.tabBars.buttons["Entdecken"].tap()
         XCTAssertTrue(app.buttons["discover-ipa-library"].waitForExistence(timeout: 5))
         app.buttons["discover-ipa-library"].tap()
         attach("discover-ipa-library")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.tabBars.buttons["Einstellungen"].tap()
+        openSettings()
         let container = app.staticTexts["Container-Einstellungen"].firstMatch
         for _ in 0..<8 where !container.isHittable { app.swipeUp() }
         XCTAssertTrue(container.waitForExistence(timeout: 5))
@@ -72,7 +72,7 @@ final class ContainerUITests: XCTestCase {
         for name in ["Alpha", "Beta", "Legacy"] {
             let pages = app.segmentedControls["my-apps-pages"]
             XCTAssertTrue(pages.waitForExistence(timeout: 15))
-            pages.buttons["Apps in Containern"].tap()
+            pages.buttons["App-Container"].tap()
             if app.otherElements["container-app-info-de.zloader.acceptance." + name.lowercased()].exists { continue }
             let install = app.buttons.matching(NSPredicate(format: "label IN %@", ["Install App", "App installieren"])).firstMatch
             XCTAssertTrue(install.waitForExistence(timeout: 10))
@@ -103,7 +103,7 @@ final class ContainerUITests: XCTestCase {
             container.tap()
             let info = app.otherElements["container-app-info-de.zloader.acceptance." + name.lowercased()]
             XCTAssertTrue(info.waitForExistence(timeout: 20))
-            XCTAssertTrue(app.segmentedControls["my-apps-pages"].buttons["Apps in Containern"].isSelected)
+            XCTAssertTrue(app.segmentedControls["my-apps-pages"].buttons["App-Container"].isSelected)
         }
         attach("two-container-apps")
     }
@@ -157,7 +157,7 @@ final class ContainerUITests: XCTestCase {
         app.tabBars.buttons["Apps"].tap()
         let pages = app.segmentedControls["my-apps-pages"]
         XCTAssertTrue(pages.waitForExistence(timeout: 15))
-        pages.buttons["Apps in Containern"].tap()
+        pages.buttons["App-Container"].tap()
         let info = app.otherElements["container-app-info-de.zloader.acceptance.alpha"]
         XCTAssertTrue(info.waitForExistence(timeout: 10))
         info.press(forDuration: 1)
@@ -181,7 +181,7 @@ final class ContainerUITests: XCTestCase {
     func test005SharedPlusAndURLField() throws {
         app.tabBars.buttons["Apps"].tap()
         let pages = app.segmentedControls["my-apps-pages"]
-        pages.buttons["Apps in Containern"].tap()
+        pages.buttons["App-Container"].tap()
         let plus = app.buttons.matching(NSPredicate(format: "label IN %@", ["Install App", "App installieren"])).firstMatch
         plus.tap()
         app.buttons.matching(NSPredicate(format: "label IN %@", ["Install from URL", "Von URL installieren"])).firstMatch.tap()
@@ -191,7 +191,7 @@ final class ContainerUITests: XCTestCase {
         XCTAssertEqual(field.value as? String, "https://example.com/app.ipa")
         attach("rounded-url-input")
         app.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Abbrechen"])).firstMatch.tap()
-        XCTAssertTrue(pages.buttons["Apps in Containern"].isSelected)
+        XCTAssertTrue(pages.buttons["App-Container"].isSelected)
     }
 
     func test007LegacyWrappedBrowserCallback() throws {
@@ -213,7 +213,7 @@ final class ContainerUITests: XCTestCase {
         app.tabBars.buttons["Apps"].tap()
         let pages = app.segmentedControls["my-apps-pages"]
         XCTAssertTrue(pages.waitForExistence(timeout: 15))
-        pages.buttons["Apps in Containern"].tap()
+        pages.buttons["App-Container"].tap()
         let info = app.otherElements["container-app-info-de.zloader.acceptance.alpha"]
         XCTAssertTrue(info.waitForExistence(timeout: 10))
         info.press(forDuration: 1)
@@ -309,23 +309,19 @@ final class ContainerUITests: XCTestCase {
         app.terminate()
         app.launchArguments += ["-hasCompletedOnboarding", "YES", "-zLoader.appearance", "light"]
         app.launch()
-        app.buttons["Einstellungen"].firstMatch.tap()
+        openSettings()
         let appearance = app.cells["settings-appearance"]
         for _ in 0..<8 where !appearance.isHittable { app.swipeUp() }
         appearance.tap()
         XCTAssertTrue(app.buttons["appearance-mode"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["settings-change-app-icon"].exists)
+        XCTAssertFalse(app.buttons["settings-change-app-icon"].exists)
+        XCTAssertTrue(app.switches["appearance-tab-labels"].exists)
         attach("settings088-native-appearance")
         app.buttons["appearance-mode"].tap()
         app.buttons["Dunkel"].tap()
         attach("settings088-native-appearance-dark")
         app.buttons["appearance-mode"].tap()
         app.buttons["Automatisch"].tap()
-        app.buttons["settings-change-app-icon"].tap()
-        XCTAssertEqual(app.navigationBars.count, 1)
-        attach("settings088-app-icon-in-appearance")
-        app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(app.buttons["appearance-mode"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.cells["settings-user-customizations"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["settings-section-display"].exists)
@@ -336,7 +332,7 @@ final class ContainerUITests: XCTestCase {
         app.terminate()
         app.launchArguments += ["-hasCompletedOnboarding", "YES", "-zLoader.appearance", "light"]
         app.launch()
-        app.buttons["Einstellungen"].firstMatch.tap()
+        openSettings()
         let account = app.otherElements["Account & Signierung"].firstMatch
         let certificates = app.cells["settings-signing-identities"]
         let customizations = app.cells["settings-user-customizations"]
@@ -356,62 +352,162 @@ final class ContainerUITests: XCTestCase {
         attach("settings0811-account-and-settings-groups-dark")
     }
 
-    func test019AlternateIconOnHomeScreen() throws {
+    func test019SystemIconAndTabLabels() throws {
         app.terminate()
-        app.launchArguments += ["-hasCompletedOnboarding", "YES", "-zLoader.appearance", "light"]
+        app.launchArguments += ["-hasCompletedOnboarding", "YES"]
         app.launch()
-        app.buttons["Einstellungen"].firstMatch.tap()
+        XCTAssertTrue(app.tabBars.buttons["main-tab-2"].waitForExistence(timeout: 15))
+        openSettings()
         let appearance = app.cells["settings-appearance"]
         for _ in 0..<8 where !appearance.isHittable { app.swipeUp() }
         appearance.tap()
-        app.buttons["settings-change-app-icon"].tap()
-        let frost = app.cells["app-icon-SnowIcon"]
-        XCTAssertTrue(frost.waitForExistence(timeout: 10))
-        frost.tap()
-        dismissIconConfirmation()
-        XCTAssertTrue(frost.waitForExistence(timeout: 5))
-        let selected = NSPredicate(format: "value IN %@", ["Selected", "Ausgewählt"])
-        expectation(for: selected, evaluatedWith: frost)
-        waitForExpectations(timeout: 10)
-        XCUIDevice.shared.press(.home)
-        XCTAssertTrue(XCUIApplication(bundleIdentifier: "com.apple.springboard").icons["zLoader"].waitForExistence(timeout: 10))
-        let screen = XCUIScreen.main.screenshot()
-        let attachment = XCTAttachment(screenshot: screen)
-        attachment.name = "settings0811-frost-home-screen"
-        attachment.lifetime = .keepAlways
-        add(attachment)
-        app.activate()
-        let primary = app.cells["app-icon-AppIcon"]
-        // Activation returns before SpringBoard's zoom animation has finished.
-        // Wait for full-size cell geometry before synthesizing the next tap.
-        expectation(for: NSPredicate { _, _ in
-            primary.isHittable && primary.frame.width > self.app.frame.width * 0.99
-        }, evaluatedWith: primary)
-        waitForExpectations(timeout: 10)
-        primary.tap()
-        dismissIconConfirmation()
-        expectation(for: selected, evaluatedWith: primary)
-        waitForExpectations(timeout: 10)
-        XCUIDevice.shared.press(.home)
-        XCTAssertTrue(XCUIApplication(bundleIdentifier: "com.apple.springboard").icons["zLoader"].waitForExistence(timeout: 10))
-        let original = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        original.name = "settings0811-original-home-screen"
-        original.lifetime = .keepAlways
-        add(original)
-        app.activate()
-        app.navigationBars.buttons.firstMatch.tap()
-        app.navigationBars.buttons.firstMatch.tap()
-        app.tabBars.buttons["Apps"].tap()
-        attach("settings0811-app-grid-transparent-icon-corners")
+        XCTAssertFalse(app.buttons["settings-change-app-icon"].exists)
+        let labels = app.switches["appearance-tab-labels"]
+        XCTAssertTrue(labels.waitForExistence(timeout: 10))
+        XCTAssertLessThan(app.buttons["appearance-language"].frame.minY, app.buttons["appearance-mode"].frame.minY)
+        if labels.value as? String == "1" { labels.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap() }
+        expectation(for: NSPredicate(format: "value == %@", "0"), evaluatedWith: labels)
+        waitForExpectations(timeout: 5)
+        attach("ui0812-tab-labels-hidden")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["main-tab-2"].waitForExistence(timeout: 15))
+        XCTAssertEqual(app.tabBars.buttons["main-tab-2"].label, "Apps")
+        openSettings()
+        for _ in 0..<8 where !appearance.isHittable { app.swipeUp() }
+        appearance.tap()
+        XCTAssertEqual(labels.value as? String, "0")
+        labels.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        expectation(for: NSPredicate(format: "value == %@", "1"), evaluatedWith: labels)
+        waitForExpectations(timeout: 5)
+        attach("ui0812-tab-labels-restored")
     }
 
-    private func dismissIconConfirmation() {
-        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        if system.alerts.firstMatch.waitForExistence(timeout: 5) { system.alerts.buttons.firstMatch.tap() }
-        if app.alerts.firstMatch.exists {
-            XCTAssertFalse(app.alerts["Unable to Change App Icon"].exists)
-            app.alerts.buttons.firstMatch.tap()
+    func test020NativeAuthenticationScreens() throws {
+        for mode in ["login", "code", "instructions", "splash"] {
+            for appearance in ["light", "dark"] {
+                app.terminate()
+                app.launchEnvironment["ZLOADER_UI_PREVIEW"] = mode
+                app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-zLoader.appearance", appearance]
+                app.launch()
+                switch mode {
+                case "login":
+                    XCTAssertTrue(app.textFields["auth-email"].waitForExistence(timeout: 10))
+                    XCTAssertTrue(app.secureTextFields["auth-password"].exists)
+                    XCTAssertTrue(app.buttons["Anmelden"].exists)
+                    XCTAssertFalse(app.staticTexts["Sign In"].exists)
+                    app.textFields["auth-email"].tap()
+                    app.textFields["auth-email"].typeText("test@example.invalid")
+                    app.secureTextFields["auth-password"].tap()
+                    app.secureTextFields["auth-password"].typeText(" ui-test ")
+                    XCTAssertTrue(app.buttons["auth-sign-in"].isEnabled)
+                case "code":
+                    let code = app.textFields["auth-verification-code"]
+                    XCTAssertTrue(code.waitForExistence(timeout: 10))
+                    let submit = app.buttons["auth-verification-continue"]
+                    XCTAssertFalse(submit.isEnabled)
+                    code.tap()
+                    code.typeText("12345")
+                    XCTAssertFalse(submit.isEnabled)
+                    code.typeText("6")
+                    XCTAssertTrue(submit.isEnabled)
+                case "instructions":
+                    XCTAssertTrue(app.buttons["auth-instructions-done"].waitForExistence(timeout: 10))
+                    XCTAssertTrue(app.buttons["Verstanden"].isHittable)
+                    XCTAssertFalse(app.buttons["Got it"].exists)
+                default:
+                    XCTAssertTrue(app.otherElements["splash-screen"].waitForExistence(timeout: 10))
+                    XCTAssertFalse(app.tabBars.firstMatch.exists)
+                    XCTAssertFalse(app.buttons.firstMatch.exists)
+                }
+                attach("ui0812-" + mode + "-" + appearance)
+                if mode == "code" {
+                    app.buttons["auth-verification-continue"].tap()
+                    XCTAssertTrue(app.staticTexts["Submitted"].waitForExistence(timeout: 5))
+                }
+                if mode == "instructions" {
+                    app.buttons["auth-instructions-done"].tap()
+                    XCTAssertTrue(app.staticTexts["Done"].waitForExistence(timeout: 5))
+                }
+            }
         }
+        app.launchEnvironment.removeValue(forKey: "ZLOADER_UI_PREVIEW")
+    }
+
+    func test021MainTabsInBothAppearances() throws {
+        for appearance in ["light", "dark"] {
+            app.terminate()
+            app.launchEnvironment.removeValue(forKey: "ZLOADER_UI_PREVIEW")
+            app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES", "-zLoader.appearance", appearance]
+            app.launch()
+            XCTAssertTrue(app.tabBars.buttons["Apps"].waitForExistence(timeout: 15))
+            for tab in ["News", "Quellen", "Apps", "Entdecken"] {
+                app.tabBars.buttons[tab].tap()
+                attach("ui0812-" + tab + "-" + appearance)
+                if tab == "Apps" {
+                    let pages = app.segmentedControls["my-apps-pages"]
+                    XCTAssertTrue(pages.buttons["Auf dem Gerät"].exists)
+                    XCTAssertTrue(pages.buttons["App-Container"].exists)
+                    pages.buttons["App-Container"].tap()
+                    attach("ui0812-containers-" + appearance)
+                    pages.buttons["Auf dem Gerät"].tap()
+                }
+            }
+            openSettings()
+            attach("ui0812-Einstellungen-" + appearance)
+        }
+    }
+
+    func test022AccessibilityTextAndOnboarding() throws {
+        for mode in ["instructions", "code", "onboarding"] {
+            app.terminate()
+            app.launchEnvironment["ZLOADER_UI_PREVIEW"] = mode
+            app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-zLoader.onboarding.currentStep", "0", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+            app.launch()
+            if mode == "instructions" {
+                XCTAssertTrue(app.buttons["auth-instructions-done"].waitForExistence(timeout: 10))
+                XCTAssertTrue(app.buttons["auth-instructions-done"].isHittable)
+            } else if mode == "code" {
+                XCTAssertTrue(app.textFields["auth-verification-code"].waitForExistence(timeout: 10))
+                app.buttons["auth-verification-cancel"].tap()
+                XCTAssertTrue(app.staticTexts["Cancelled"].waitForExistence(timeout: 5))
+            }
+            attach("ui0812-accessibility-" + mode)
+        }
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "ZLOADER_UI_PREVIEW")
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["main-tab-2"].waitForExistence(timeout: 15))
+        app.tabBars.buttons["main-tab-2"].tap()
+        let menu = app.buttons["my-apps-page-menu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+        menu.tap()
+        app.buttons["App-Container"].tap()
+        XCTAssertTrue(menu.label.contains("App-Container"))
+        attach("ui0812-accessibility-container-page")
+    }
+
+    func test023ProductionLoginAndHelpNavigation() throws {
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "ZLOADER_UI_PREVIEW")
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES"]
+        app.launch()
+        openSettings()
+        let signIn = app.cells["settings-sign-in"]
+        XCTAssertTrue(signIn.waitForExistence(timeout: 10))
+        signIn.tap()
+        XCTAssertTrue(app.textFields["auth-email"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.secureTextFields["auth-password"].exists)
+        attach("ui0812-production-apple-sign-in")
+        app.buttons["auth-close"].tap()
+        XCTAssertTrue(signIn.waitForExistence(timeout: 10))
+        let help = app.staticTexts["So funktioniert es"].firstMatch
+        for _ in 0..<8 where !help.isHittable { app.swipeUp() }
+        help.tap()
+        XCTAssertTrue(app.navigationBars["So funktioniert es"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["auth-instructions-done"].exists)
+        attach("ui0812-production-help")
     }
 
     func test013SelectingCurrentAppKeepsItInForeground() throws {
@@ -432,7 +528,7 @@ final class ContainerUITests: XCTestCase {
         // Obsolete expansion preferences must not hide any navigation row.
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES", "-zLoader.collapsedSettingsSections", "(7,9,10)"]
         app.launch()
-        app.buttons["Einstellungen"].firstMatch.tap()
+        openSettings()
         let certificates = app.cells["settings-signing-identities"]
         XCTAssertTrue(certificates.waitForExistence(timeout: 10))
         XCTAssertEqual(app.cells.matching(identifier: "settings-signing-identities").count, 1)
@@ -496,7 +592,7 @@ final class ContainerUITests: XCTestCase {
     }
 
     func test015LocalizedTabOrder() throws {
-        for (language, locale, expected) in [("de", "de_DE", ["News", "Quellen", "Apps", "Entdecken", "Einstellungen"]), ("en", "en_US", ["News", "Sources", "Apps", "Browse", "Settings"])] {
+        for (language, locale, expected) in [("de", "de_DE", ["News", "Quellen", "Apps", "Entdecken"]), ("en", "en_US", ["News", "Sources", "Apps", "Browse"])] {
             app.terminate()
             app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", locale, "-hasCompletedOnboarding", "YES"]
             app.launch()
@@ -517,7 +613,7 @@ final class ContainerUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES"]
         app.launch()
-        app.buttons["Einstellungen"].firstMatch.tap()
+        openSettings()
         let idle = app.switches["Automatische Sperre verhindern"]
         for _ in 0..<8 where !idle.isHittable { app.swipeUp() }
         XCTAssertTrue(idle.isHittable)
@@ -531,7 +627,7 @@ final class ContainerUITests: XCTestCase {
         XCTAssertNotEqual(idle.value as? String, original)
         app.terminate()
         app.launch()
-        app.buttons["Einstellungen"].firstMatch.tap()
+        openSettings()
         for _ in 0..<8 where !idle.isHittable { app.swipeUp() }
         XCTAssertNotEqual(idle.value as? String, original)
         idle.tap()
@@ -543,7 +639,7 @@ final class ContainerUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
-        app.buttons["Einstellungen"].firstMatch.tap()
+        openSettings()
         XCTAssertTrue(app.cells["settings-user-customizations"].waitForExistence(timeout: 10))
         attach("settings088-accessibility-main-list")
         let certificates = app.cells["settings-signing-identities"]
@@ -600,7 +696,7 @@ final class ContainerUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["signing-root-back"].tap()
         XCTAssertTrue(sign.waitForExistence(timeout: 5))
-        app.buttons["Einstellungen"].firstMatch.tap()
+        openSettings()
         let identities = app.cells["settings-signing-identities"]
         for _ in 0..<10 where !identities.isHittable { app.swipeUp() }
         XCTAssertTrue(identities.isHittable)
@@ -737,7 +833,7 @@ final class ContainerUITests: XCTestCase {
     }
 
     @discardableResult private func selectIdentity(virtual: Bool) -> String {
-        app.tabBars.buttons["Einstellungen"].tap()
+        openSettings()
         let container = app.staticTexts["Container-Einstellungen"].firstMatch
         for _ in 0..<8 where !container.isHittable { app.swipeUp() }
         container.tap()
@@ -755,11 +851,30 @@ final class ContainerUITests: XCTestCase {
         app.tabBars.buttons["Apps"].tap()
         let pages = app.segmentedControls["my-apps-pages"]
         XCTAssertTrue(pages.waitForExistence(timeout: 15))
-        pages.buttons["Apps in Containern"].tap()
+        pages.buttons["App-Container"].tap()
         let run = app.buttons["container-app-run-de.zloader.acceptance." + name]
         XCTAssertTrue(run.waitForExistence(timeout: 10))
         run.tap()
         XCTAssertTrue(app.staticTexts["fixture-title"].waitForExistence(timeout: 20))
+    }
+
+    private func openSettings() {
+        if app.cells["settings-appearance"].exists { return }
+        let apps = app.tabBars.buttons["main-tab-2"]
+        XCTAssertTrue(apps.waitForExistence(timeout: 15))
+        apps.tap()
+        let settings = app.navigationBars.buttons["my-apps-settings"]
+        for _ in 0..<6 where !settings.exists {
+            if app.cells["settings-appearance"].exists { return }
+            let back = app.navigationBars.buttons.firstMatch
+            if back.exists { back.tap() }
+        }
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        if let sign = app.navigationBars.buttons.allElementsBoundByIndex.first(where: { $0.identifier == "my-apps-sign" }) {
+            XCTAssertGreaterThan(settings.frame.midX, sign.frame.midX)
+        }
+        XCTAssertEqual(app.tabBars.buttons.count, 4)
+        settings.tap()
     }
 
     private func attach(_ name: String) {

@@ -73,6 +73,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     // Holds an imported .ipa URL when the app isn't active yet (cold launch),
     // so the import notification can be posted once the app becomes active.
     private var pendingImportIPAURL: URL?
+    private var didResetLegacyIcon = false
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool
     {
@@ -242,8 +243,19 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         }
     }
 
+    func resetLegacyIconIfNeeded() {
+        let application = UIApplication.shared
+        if !didResetLegacyIcon, application.alternateIconName != nil {
+            didResetLegacyIcon = true
+            application.setAlternateIconName(nil) { error in
+                if error != nil { debugLog("The system could not reset the previous alternate icon.") }
+            }
+        }
+    }
+
     func applicationDidBecomeActive(_ application: UIApplication)
     {
+        resetLegacyIconIfNeeded()
         Task {
             do {
                 try await WireGuardLocalTunnel.shared.prepare()

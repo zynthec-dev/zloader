@@ -88,7 +88,7 @@ final class SignInFlowHandler: AnyObject, SignInHandler, AnisetteServerHandler {
                 }
             }
             
-            self.navigationController.view.tintColor = .altInvertedPrimary
+            self.navigationController.view.tintColor = .altPrimary
             self.navigationController.setViewControllers([authVC], animated: false)
             presentingViewController.present(self.navigationController, animated: true)
         }
@@ -264,95 +264,39 @@ final class SignInFlowHandler: AnyObject, SignInHandler, AnisetteServerHandler {
                                  currentDeliveryMode: TwoFactorDeliveryMode?,
                                  isTrustedDevice: Bool) async throws -> TwoFactorResponse
     {
+        guard let presenter = activePresenter else { return .cancel }
         return try await withCheckedThrowingContinuation { continuation in
-            let alertController = UIAlertController(title: title, message: nil, preferredStyle: .alert)
-            var observer: NSObjectProtocol?
-            alertController.addTextField { (textField) in
-                textField.autocorrectionType = .no
-                textField.autocapitalizationType = .none
-                textField.keyboardType = .numberPad
-                
-                observer = NotificationCenter.default.addObserver(forName: UITextField.textDidChangeNotification, object: textField, queue: .main) { (notification) in
-                    guard let textField = notification.object as? UITextField else { return }
-                    alertController.actions.first?.isEnabled = (textField.text ?? "").count == 6
+            var completed = false
+            weak var presented: UIViewController?
+            let resendTitle = currentDeliveryMode.map { mode in
+                String(localized: mode == .sms ? "Resend SMS" : "Call Again", table: "AuthenticationUI")
+            }
+            let screen = VerificationCodeView(explanation: title, resendTitle: resendTitle,
+                canChooseNumber: !isTrustedDevice && phoneNumbers.count > 1) { [weak self] action in
+                guard !completed else { return }
+                completed = true
+                presented?.dismiss(animated: true) {
+                    guard let self else { continuation.resume(returning: .cancel); return }
+                    switch action {
+                    case .submit(let code): continuation.resume(returning: .verificationCode(code))
+                    case .cancel: continuation.resume(returning: .cancel)
+                    case .resend:
+                        if currentDeliveryMode == .voice { continuation.resume(returning: .requestVoice(phoneID: activePhoneID)) }
+                        else { continuation.resume(returning: .requestSMS(phoneID: activePhoneID)) }
+                    case .otherOptions:
+                        self.showDeliveryMethodDialog(preferredMode: isTrustedDevice ? .sms : .trustedDevice,
+                            phoneNumbers: phoneNumbers, activeID: activePhoneID, continuation: continuation)
+                    case .chooseNumber:
+                        self.showPhoneNumberSelectionDialog(phoneNumbers: phoneNumbers, activeID: activePhoneID,
+                            mode: currentDeliveryMode ?? .sms, continuation: continuation)
+                    }
                 }
             }
-            
-            let submitAction = UIAlertAction(title: NSLocalizedString("Continue", comment: ""), style: .default) { _ in
-                if let observer = observer {
-                    NotificationCenter.default.removeObserver(observer)
-                }
-                let textField = alertController.textFields?.first
-                let code = textField?.text ?? ""
-                continuation.resume(returning: .verificationCode(code))
-            }
-            submitAction.isEnabled = false
-            alertController.addAction(submitAction)
-
-            if isTrustedDevice {
-                let otherMethodsAction = UIAlertAction(title: NSLocalizedString("Other Options…", comment: ""), style: .default) { [weak self] _ in
-                    if let observer = observer {
-                        NotificationCenter.default.removeObserver(observer)
-                    }
-                    guard let self = self else {
-                        continuation.resume(returning: .cancel)
-                        return
-                    }
-                    self.showDeliveryMethodDialog(preferredMode: .sms, phoneNumbers: phoneNumbers, activeID: activePhoneID, continuation: continuation)
-                }
-                alertController.addAction(otherMethodsAction)
-            } else if let mode = currentDeliveryMode {
-                let resendTitle = (mode == .sms)
-                    ? NSLocalizedString("Resend SMS", comment: "")
-                    : NSLocalizedString("Call Again", comment: "")
-                let resendAction = UIAlertAction(title: resendTitle, style: .default) { _ in
-                    if let observer = observer {
-                        NotificationCenter.default.removeObserver(observer)
-                    }
-                    if case .voice = mode {
-                        return continuation.resume(returning: .requestVoice(phoneID: activePhoneID))
-                    }
-                    if case .sms = mode {
-                        return continuation.resume(returning: .requestSMS(phoneID: activePhoneID))
-                    }
-                }
-                alertController.addAction(resendAction)
-
-                let otherMethodsAction = UIAlertAction(title: NSLocalizedString("Other Options…", comment: ""), style: .default) { [weak self] _ in
-                    if let observer = observer {
-                        NotificationCenter.default.removeObserver(observer)
-                    }
-                    guard let self = self else {
-                        continuation.resume(returning: .cancel)
-                        return
-                    }
-                    self.showDeliveryMethodDialog(preferredMode: .trustedDevice, phoneNumbers: phoneNumbers, activeID: activePhoneID, continuation: continuation)
-                }
-                alertController.addAction(otherMethodsAction)
-
-                if phoneNumbers.count > 1 {
-                    let changeNumberAction = UIAlertAction(title: NSLocalizedString("Choose Different Number", comment: ""), style: .default) { [weak self] _ in
-                        if let observer = observer {
-                            NotificationCenter.default.removeObserver(observer)
-                        }
-                        guard let self = self else {
-                            continuation.resume(returning: .cancel)
-                            return
-                        }
-                        self.showPhoneNumberSelectionDialog(phoneNumbers: phoneNumbers, activeID: activePhoneID, mode: mode, continuation: continuation)
-                    }
-                    alertController.addAction(changeNumberAction)
-                }
-            }
-            
-            alertController.addAction(UIAlertAction(title: systemLocalizedString("Cancel"), style: .cancel) { _ in
-                if let observer = observer {
-                    NotificationCenter.default.removeObserver(observer)
-                }
-                continuation.resume(returning: .cancel)
-            })
-            
-            self.present(alertController)
+            let host = ZLoaderHostingController(rootView: screen, usesGlass: false)
+            let navigation = UINavigationController(rootViewController: host)
+            navigation.isModalInPresentation = true
+            presented = navigation
+            presenter.present(navigation, animated: true)
         }
     }
 

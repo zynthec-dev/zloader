@@ -9,13 +9,8 @@ final class MyAppsPagesViewController: UIViewController, UIPageViewControllerDat
     private lazy var containers = ZLoaderContainerAppsController(.altBackground)
     private let containerSearch = UISearchController(searchResultsController: nil)
     private let pager = UIPageViewController(transitionStyle: .scroll, navigationOrientation: .horizontal)
-    private let selection: UISegmentedControl = {
-        let app = UIImage(systemName: "a.square")!
-        app.accessibilityLabel = "Installierte Apps"
-        let container = UIImage(systemName: "shippingbox")!
-        container.accessibilityLabel = "Apps in Containern"
-        return UISegmentedControl(items: [app, container])
-    }()
+    private let selection = UISegmentedControl(items: ["", ""])
+    private let pageMenu = UIButton(type: .system)
 
     init(installed: MyAppsViewController) {
         self.installed = installed
@@ -40,11 +35,16 @@ final class MyAppsPagesViewController: UIViewController, UIPageViewControllerDat
         navigationItem.leftBarButtonItems?.first?.target = self
         navigationItem.leftBarButtonItems?.first?.action = #selector(chooseIPA)
         updateToolbar()
+        updatePageLabels()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: MyAppsPagesViewController, _: UITraitCollection) in controller.updatePageLabels() }
         selection.selectedSegmentIndex = 0
         selection.accessibilityIdentifier = "my-apps-pages"
         selection.addTarget(self, action: #selector(changePage), for: .valueChanged)
         selection.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(selection)
+        let pageChoices = UIStackView(arrangedSubviews: [selection, pageMenu])
+        pageChoices.axis = .vertical
+        pageChoices.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(pageChoices)
         addChild(pager)
         pager.view.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(pager.view)
@@ -53,14 +53,48 @@ final class MyAppsPagesViewController: UIViewController, UIPageViewControllerDat
         pager.delegate = self
         pager.setViewControllers([installed], direction: .forward, animated: false)
         NSLayoutConstraint.activate([
-            selection.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
-            selection.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
-            selection.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor),
-            pager.view.topAnchor.constraint(equalTo: selection.bottomAnchor, constant: 8),
+            pageChoices.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            pageChoices.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
+            pageChoices.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor),
+            pager.view.topAnchor.constraint(equalTo: pageChoices.bottomAnchor, constant: 8),
             pager.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             pager.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             pager.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+    }
+
+    private func updatePageLabels() {
+        let entries = [("On This Device", "a.square"), ("App Containers", "shippingbox")]
+        let accessibilitySize = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        selection.isHidden = accessibilitySize
+        pageMenu.isHidden = !accessibilitySize
+        pageMenu.accessibilityIdentifier = "my-apps-page-menu"
+        let active = max(0, selection.selectedSegmentIndex)
+        var menuStyle = UIButton.Configuration.tinted()
+        menuStyle.title = String(localized: String.LocalizationValue(entries[active].0), table: "SettingsLayout")
+        menuStyle.image = UIImage(systemName: entries[active].1)
+        menuStyle.buttonSize = .large
+        pageMenu.configuration = menuStyle
+        pageMenu.showsMenuAsPrimaryAction = true
+        pageMenu.menu = UIMenu(children: entries.enumerated().map { index, entry in
+            UIAction(title: String(localized: String.LocalizationValue(entry.0), table: "SettingsLayout"), image: UIImage(systemName: entry.1), state: active == index ? .on : .off) { [weak self] _ in
+                if index == 0 { self?.showInstalled() } else { self?.showContainers() }
+            }
+        })
+        for (index, entry) in entries.enumerated() {
+            let title = String(localized: String.LocalizationValue(entry.0), table: "SettingsLayout")
+            let font = UIFont.preferredFont(forTextStyle: .subheadline)
+            let symbol = UIImage(systemName: entry.1, withConfiguration: UIImage.SymbolConfiguration(font: font))!
+            let text = NSAttributedString(string: title, attributes: [.font: font, .foregroundColor: UIColor.label])
+            let size = CGSize(width: symbol.size.width + font.pointSize / 2 + text.size().width,
+                              height: max(symbol.size.height, text.size().height))
+            let image = UIGraphicsImageRenderer(size: size).image { _ in
+                symbol.draw(at: CGPoint(x: 0, y: (size.height - symbol.size.height) / 2))
+                text.draw(at: CGPoint(x: symbol.size.width + font.pointSize / 2, y: (size.height - text.size().height) / 2))
+            }.withRenderingMode(.alwaysTemplate)
+            image.accessibilityLabel = title
+            selection.setImage(image, forSegmentAt: index)
+        }
     }
 
     @objc private func chooseIPA() {
@@ -80,16 +114,24 @@ final class MyAppsPagesViewController: UIViewController, UIPageViewControllerDat
         updateToolbar()
         pager.setViewControllers([containers], direction: .forward, animated: false)
     }
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        updateToolbar()
+    }
+
     private func updateToolbar() {
+        updatePageLabels()
+        let settings = (tabBarController as? TabBarController).map { $0.makeSettingsButton() }
+        let settingsItems = [settings].compactMap { $0 }
         let add = navigationItem.leftBarButtonItems?.first
         if selection.selectedSegmentIndex == 1 {
             navigationItem.leftBarButtonItems = [add].compactMap { $0 }
-            navigationItem.rightBarButtonItems = ZLoaderContainerToolbarItems()
+            navigationItem.rightBarButtonItems = settingsItems + ZLoaderContainerToolbarItems()
         } else {
             containerSearch.isActive = false
             navigationItem.searchController = nil
             navigationItem.leftBarButtonItems = [add].compactMap { $0 }
-            navigationItem.rightBarButtonItems = installed.navigationItem.rightBarButtonItems
+            navigationItem.rightBarButtonItems = settingsItems + (installed.navigationItem.rightBarButtonItems ?? [])
         }
     }
 

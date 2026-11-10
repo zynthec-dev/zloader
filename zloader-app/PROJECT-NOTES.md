@@ -49,3 +49,11 @@ contains the app update and IPA download only; keep the source archive outside
 the feed. This is standing authorization for future versions, including 0.7.57.
 The user explicitly requires the app repository and Git history to remain public (9 November 2026). Report untested
 physical-device behavior accurately in release notes.
+
+## Explicit UI scope · 10 November 2026
+
+The user requested removal of all selectable alternate zLoader icons. Keep the
+single primary layered Icon Composer document and system-controlled appearance.
+The user also requested four tabs (News, Sources, Apps, Browse), Settings via the
+Apps toolbar beside Sign, optional tab labels, and Language first in Appearance.
+See `docs/zloader/UI-0.8.12.md` for the implementation and proof boundaries.

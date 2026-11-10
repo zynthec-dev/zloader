@@ -160,6 +160,36 @@
           }
         }
       }
+    },
+    "Show Tab Labels": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tabbar-Beschriftungen anzeigen"
+          }
+        }
+      }
+    },
+    "On This Device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Gerät"
+          }
+        }
+      }
+    },
+    "App Containers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Container"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

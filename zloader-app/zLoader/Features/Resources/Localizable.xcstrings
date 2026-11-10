@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Show Tab Labels" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabbar-Beschriftungen anzeigen"
+          }
+        }
+      }
+    },
     "Search": {
       "localizations": {
         "de": {
@@ -5353,7 +5363,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle eine Telefonnummer, an die dein Bestätigungscode gesendet werden soll:"
+            "value" : "Wähle eine Telefonnummer für den Bestätigungscode:"
           }
         },
         "en" : {
@@ -12082,7 +12092,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie möchtest du deinen Bestätigungscode erhalten?"
+            "value" : "Wie möchtest du den Bestätigungscode erhalten?"
           }
         },
         "en" : {
@@ -17155,7 +17165,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anruf"
+            "value" : "Telefonanruf"
           }
         },
         "en" : {
@@ -17172,7 +17182,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anruf (empfohlen)"
+            "value" : "Telefonanruf (empfohlen)"
           }
         },
         "en" : {
@@ -17308,7 +17318,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib den sechsstelligen Bestätigungscode aus dem Anruf an %@ ein."
+            "value" : "Gib den 6-stelligen Code aus dem Anruf an %@ ein."
           }
         },
         "en" : {
@@ -17325,7 +17335,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib den sechsstelligen Bestätigungscode aus dem Anruf ein."
+            "value" : "Gib den 6-stelligen Code aus dem Anruf ein."
           }
         },
         "en" : {
@@ -17342,7 +17352,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib den sechsstelligen Bestätigungscode aus der SMS an %@ ein."
+            "value" : "Gib den 6-stelligen Code ein, der per SMS an %@ gesendet wurde."
           }
         },
         "en" : {
@@ -17359,7 +17369,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib den sechsstelligen Bestätigungscode aus der SMS an dein Telefon ein."
+            "value" : "Gib den 6-stelligen Code aus der SMS ein."
           }
         },
         "en" : {
@@ -17376,7 +17386,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib den sechsstelligen Bestätigungscode ein, der an deine Apple-Geräte gesendet wurde."
+            "value" : "Gib den 6-stelligen Bestätigungscode ein, der an deine Apple-Geräte gesendet wurde."
           }
         },
         "en" : {
@@ -25658,7 +25668,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verifizierung fehlgeschlagen"
+            "value" : "Bestätigung fehlgeschlagen"
           }
         },
         "en" : {

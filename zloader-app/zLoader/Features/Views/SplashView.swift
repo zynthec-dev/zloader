@@ -19,50 +19,22 @@ final class SplashViewModel: ObservableObject {
 
 struct SplashView: View {
     @ObservedObject var viewModel: SplashViewModel
-    @State private var isBreathing = false
-
     var body: some View {
-        ZStack {
-            #if !os(tvOS)
-                Color(uiColor: .settingsBackground)
-                    .ignoresSafeArea()
-            #else
-                Color.black
-                    .ignoresSafeArea()
-            #endif
-
-            VStack(spacing: 16) {
-                Spacer()
-
-                Image(uiImage: UIImage(named: "AppIcon") ?? UIImage(named: "AppIcon60x60") ?? UIImage(systemName: "app.fill")!)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 104, height: 104)
-                    .cornerRadius(24)
-                    .shadow(color: Color.black.opacity(0.15), radius: 10, x: 0, y: 5)
-                    .scaleEffect(isBreathing ? 1.05 : 1.0)
-                    .animation(
-                        .easeInOut(duration: 1.8).repeatForever(autoreverses: true),
-                        value: isBreathing
-                    )
-                    .onAppear {
-                        isBreathing = true
-                    }
-
-                Text(Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "zLoader")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundColor(.primary)
-
-                Spacer()
-
-                if !viewModel.status.isEmpty {
-                    Text(viewModel.status)
-                        .font(.system(size: 14))
-                        .foregroundColor(.secondary)
-                        .transition(.opacity)
-                }
-            }
-            .padding(.bottom, 48)
+        VStack(spacing: 16) {
+            Image("AppBrand")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 96, height: 96)
+                .accessibilityHidden(true)
+            Text("zLoader").font(.title.bold())
+            ProgressView(viewModel.status.isEmpty ? String(localized: "Starting…") : viewModel.status)
+                .font(.body)
+                .accessibilityIdentifier("splash-progress")
         }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemBackground))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("splash-screen")
     }
 }

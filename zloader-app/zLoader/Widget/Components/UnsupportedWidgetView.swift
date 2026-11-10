@@ -36,10 +36,10 @@ struct UnsupportedWidgetView: View {
             Text("Unsupported iOS")
                 .font(.system(.subheadline, design: .rounded))
                 .fontWeight(.semibold)
-                .foregroundColor(.white)
+                .foregroundStyle(.primary)
             Text("Requires \(requiredVersion) or later")
                 .font(.system(.caption2, design: .rounded))
-                .foregroundColor(Color.white.opacity(0.6))
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .padding(8)

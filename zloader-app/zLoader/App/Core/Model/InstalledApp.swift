@@ -324,15 +324,9 @@ public extension InstalledApp
 
     func loadIcon() async throws -> UIImage?
     {
-        if self.bundleIdentifier == StoreApp.zloaderAppID,
-           let iconName = await MainActor.run(body: { UIApplication.alt_shared?.alternateIconName })
-        {
-            // Use alternate app icon for ZLoader, if one was chosen.
-            let imageName = iconName.replacingOccurrences(of: "Icon", with: "")
-            let image = UIImage(named: imageName) ?? UIImage(named: iconName)
-            return image
+        if self.bundleIdentifier == StoreApp.zloaderAppID {
+            return await MainActor.run { UIImage(named: "AppBrand") }
         }
-        
         let hasAlternateIcon = self.hasAlternateIcon
         let alternateIconURL = self.alternateIconURL
         let fileURL = self.fileURL

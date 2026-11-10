@@ -37,7 +37,7 @@ for relative in ["RefreshAttemptsViewController.swift", "Error Log/ErrorLogViewC
     text = (root / "zLoader/App/Settings" / relative).read_text()
     assert "ZLoaderSettingsTableStyle.apply(to: tableView)" in text
     assert "ZLoaderSettingsTableStyle.apply(to: cell)" in text
-for relative in ["LicensesViewController.swift", "Error Log/ErrorDetailsViewController.swift", "AltAppIconsViewController.swift"]:
+for relative in ["LicensesViewController.swift", "Error Log/ErrorDetailsViewController.swift"]:
     assert "ZLoaderSettingsStyle.cardRadius" in (root / "zLoader/App/Settings" / relative).read_text()
 
 print(f"PASS shared settings style: {len(menus)} menu/detail source files, integrated refresh-cache row, native labelled toggles and UIKit selection menus")
