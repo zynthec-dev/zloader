@@ -75,6 +75,7 @@ sh zLoader/scripts/test-imported-signing-selection.sh
 sh zLoader/scripts/test-watch-signing.sh
 sh zLoader/scripts/test-extensionkit-signing.sh
 sh zLoader/scripts/test-apple-login.sh
+sh zLoader/scripts/test-anisette-login-recovery.sh
 sh zLoader/scripts/test-anisette-migration.sh
 sh zLoader/scripts/test-anisette-protocol.sh
 sh zLoader/scripts/test-certificate-revocation.sh

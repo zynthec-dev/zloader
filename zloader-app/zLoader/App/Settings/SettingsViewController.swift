@@ -37,6 +37,7 @@ extension SettingsViewController
         case diagnostics
         case main
         case categories // Navigation rows; original raw values still identify storyboard cells.
+        case accountSigning
     }
     
     private enum AppRefreshRow: Int, CaseIterable
@@ -129,7 +130,7 @@ extension SettingsViewController
 final class SettingsViewController: UITableViewController
 {
     private var submenuSection: Section?
-    private var displayedSections: [Section] { submenuSection.map { [$0] } ?? [.main, .categories] }
+    private var displayedSections: [Section] { submenuSection.map { [$0] } ?? [.accountSigning, .main, .categories] }
     private let submenuSections: [Section] = [.advancedSettings, .diagnostics, .credits]
 
     private func sectionTitle(_ section: Section) -> String {
@@ -910,6 +911,7 @@ extension SettingsViewController
         case _ where isSectionHidden(section): return 0
         case .categories: return submenuSections.count
         case .main: return mainRows.count
+        case .accountSigning: return accountSigningRows.count
         case .signIn: return (self.activeTeam == nil) ? 2 : 0
         case .account: return (self.activeTeam == nil) ? 0 : (self.accountStatus == .completed ? 5 : 6)
         case .display: return 2
@@ -928,6 +930,7 @@ extension SettingsViewController
             return settingsNavigationCell(title: sectionTitle(section), identifier: "settings-category-\(section)")
         }
         if displayedSections[indexPath.section] == .main { return mainCell(for: mainRows[indexPath.row]) }
+        if displayedSections[indexPath.section] == .accountSigning { return mainCell(for: accountSigningRows[indexPath.row]) }
         if displayedSections[indexPath.section] == .signIn && indexPath.row == 1 {
             return settingsNavigationCell(title: NSLocalizedString("Certificates", comment: ""), identifier: "settings-signing-identities")
         }
@@ -1038,11 +1041,16 @@ extension SettingsViewController
     }
     
     override func tableView(_ tableView: UITableView, titleForHeaderInSection index: Int) -> String? {
-        displayedSections[index] == .categories ? String(localized: "Advanced", table: "SettingsLayout") : nil
+        switch displayedSections[index] {
+        case .accountSigning: return String(localized: "Account & Signing", table: "SettingsLayout")
+        case .main: return NSLocalizedString("Settings", comment: "")
+        case .categories: return String(localized: "Advanced", table: "SettingsLayout")
+        default: return nil
+        }
     }
 
     override func tableView(_ tableView: UITableView, heightForHeaderInSection index: Int) -> CGFloat {
-        displayedSections[index] == .categories ? UITableView.automaticDimension : .leastNormalMagnitude
+        self.tableView(tableView, titleForHeaderInSection: index) == nil ? .leastNormalMagnitude : UITableView.automaticDimension
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? { nil }
@@ -1061,6 +1069,7 @@ extension SettingsViewController
         {
         case .categories: openSubmenu(submenuSections[indexPath.row])
         case .main: selectMain(mainRows[indexPath.row])
+        case .accountSigning: selectMain(accountSigningRows[indexPath.row])
         case .signIn:
             if indexPath.row == 1 { navigationController?.pushSigningView(CertificatesView(presentingViewController: self)) }
             else { self.signIn() }
@@ -1336,8 +1345,8 @@ extension SettingsViewController {
         case appearance, backgroundRefresh, idleTimeout, disableLimit, storage, clearCache, help
     }
 
-    private var mainRows: [MainRow] {
-        var rows: [MainRow] = [.customizations]
+    private var accountSigningRows: [MainRow] {
+        var rows: [MainRow] = []
         if activeTeam == nil { rows.append(.signIn) }
         else { rows.append(contentsOf: [.accountName, .accountEmail, .accountType]) }
         rows.append(.certificates)
@@ -1345,7 +1354,11 @@ extension SettingsViewController {
             rows.append(.portal)
             if accountStatus != .completed { rows.append(.verification) }
         }
-        rows.append(contentsOf: [.appearance, .backgroundRefresh, .idleTimeout])
+        return rows
+    }
+
+    private var mainRows: [MainRow] {
+        var rows: [MainRow] = [.customizations, .appearance, .backgroundRefresh, .idleTimeout]
         if AppRefreshRow.allCases.contains(.disableAppLimit) { rows.append(.disableLimit) }
         rows.append(contentsOf: [.storage, .clearCache, .help])
         return rows

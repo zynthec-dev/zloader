@@ -120,6 +120,46 @@
           }
         }
       }
+    },
+    "Account & Signing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account & Signierung"
+          }
+        }
+      }
+    },
+    "Use Mac Anisette?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac Anisette verwenden?"
+          }
+        }
+      }
+    },
+    "Apple rejected on-device sign-in (-80045). Use the external Mac Anisette (jkcoxson) server and try again once?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple hat die lokale Anmeldung abgelehnt (−80045). Den externen Server Mac Anisette (jkcoxson) verwenden und die Anmeldung einmal erneut versuchen?"
+          }
+        }
+      }
+    },
+    "Use Server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server verwenden"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

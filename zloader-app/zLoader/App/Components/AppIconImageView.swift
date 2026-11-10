@@ -25,31 +25,6 @@ class AppIconImageView: UIImageView
         }
     }
     
-    override var image: UIImage? {
-        get {
-            return super.image
-        }
-        set {
-            if let newImage = newValue, newImage.hasAlphaChannel
-            {
-                if newImage.isPredominantlyLight
-                {
-                    self.backgroundColor = .black
-                }
-                else
-                {
-                    self.backgroundColor = .white
-                }
-                super.image = newImage.withDropShadow(color: .black, radius: 4, offset: CGSize(width: 0, height: 1.5), opacity: 0.25)
-            }
-            else
-            {
-                self.backgroundColor = .white
-                super.image = newValue
-            }
-        }
-    }
-    
     init(style: Style) 
     {
         self.style = style
@@ -70,7 +45,7 @@ class AppIconImageView: UIImageView
     {
         self.contentMode = .scaleAspectFill
         self.clipsToBounds = true
-        self.backgroundColor = .white
+        self.backgroundColor = .clear
         
         self.layer.cornerCurve = .continuous
     }

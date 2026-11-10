@@ -21,6 +21,7 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
     
     private var appleIDEmailAddress: String?
     private var requiresPostAuthFlow = false
+    private let anisetteRecovery = OnDeviceAnisetteRecovery()
     
     let signInHandler: SignInHandler
     let anisetteServerHandler: AnisetteServerHandler
@@ -148,22 +149,38 @@ final class SignInOperation: BaseStandaloneOperation<StandaloneOperationContext,
         self.appleIDEmailAddress = appleID
         
         let anisetteData = try await self.getAnisetteData()
+        let usedOnDeviceAnisette = UserDefaults.standard.useOnDeviceAnisette
         let handler = self.signInHandler
         
         let xcodeVersion = await AnisetteConfigManager.shared.resolvedXcodeVersion()
 
-        let (account, session) = try await AuthManager.shared.signIn(
-            appleID: appleID,
-            password: password,
-            anisetteData: anisetteData,
-            xcodeVersion: xcodeVersion,
-            accountRepairHandler: { url, message in
-                await handler.accountRepair(url: url, message: message)
-            },
-            verificationHandler: { request in
-                try await handler.verificationCode(for: request)
-            }
-        )
+        let result: (ALTAccount, ALTAppleAPISession)
+        do {
+            result = try await AuthManager.shared.signIn(
+                appleID: appleID,
+                password: password,
+                anisetteData: anisetteData,
+                xcodeVersion: xcodeVersion,
+                accountRepairHandler: { url, message in
+                    await self.anisetteRecovery.markInteractiveAuthenticationStarted()
+                    return await handler.accountRepair(url: url, message: message)
+                },
+                verificationHandler: { request in
+                    await self.anisetteRecovery.markInteractiveAuthenticationStarted()
+                    return try await handler.verificationCode(for: request)
+                }
+            )
+        } catch {
+            return try await anisetteRecovery.recover(from: error,
+                usingOnDevice: usedOnDeviceAnisette && UserDefaults.standard.useOnDeviceAnisette,
+                confirm: { try await handler.confirmMacAnisetteRecovery() },
+                retry: {
+                    if self.isCancelled { throw OperationError.cancelled }
+                    AnisetteProvider.useMacServerForSignIn()
+                    return try await self.signIn(appleID: appleID, password: password)
+                })
+        }
+        let (account, session) = result
         
         AuthManager.shared.adsid = session.dsid
         AuthManager.shared.xcodeToken = session.authToken

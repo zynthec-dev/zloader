@@ -107,6 +107,23 @@ final class SignInFlowHandler: AnyObject, SignInHandler, AnisetteServerHandler {
         }
     }
     
+    func confirmMacAnisetteRecovery() async throws -> Bool {
+        guard let presenter = self.activePresenter else { return false }
+        return await withCheckedContinuation { continuation in
+            let alert = UIAlertController(
+                title: String(localized: "Use Mac Anisette?", table: "SettingsLayout"),
+                message: String(localized: "Apple rejected on-device sign-in (-80045). Use the external Mac Anisette (jkcoxson) server and try again once?", table: "SettingsLayout"),
+                preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: String(localized: "Use Server", table: "SettingsLayout"), style: .default) { _ in
+                continuation.resume(returning: true)
+            })
+            alert.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel) { _ in
+                continuation.resume(returning: false)
+            })
+            presenter.present(alert, animated: true)
+        }
+    }
+
     @MainActor
     func verificationCode(for request: TwoFactorRequest) async throws -> TwoFactorResponse {
         guard self.isPresenterAvailable else {

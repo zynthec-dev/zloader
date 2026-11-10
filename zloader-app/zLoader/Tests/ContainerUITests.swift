@@ -332,6 +332,88 @@ final class ContainerUITests: XCTestCase {
         XCTAssertFalse(app.buttons["settings-section-appRefresh"].exists)
     }
 
+    func test018AccountSigningAndSettingsGroups() throws {
+        app.terminate()
+        app.launchArguments += ["-hasCompletedOnboarding", "YES", "-zLoader.appearance", "light"]
+        app.launch()
+        app.buttons["Einstellungen"].firstMatch.tap()
+        let account = app.otherElements["Account & Signierung"].firstMatch
+        let certificates = app.cells["settings-signing-identities"]
+        let customizations = app.cells["settings-user-customizations"]
+        let appearance = app.cells["settings-appearance"]
+        XCTAssertTrue(account.waitForExistence(timeout: 10))
+        XCTAssertTrue(customizations.exists)
+        XCTAssertLessThan(account.frame.minY, certificates.frame.minY)
+        XCTAssertGreaterThan(customizations.frame.minY, certificates.frame.maxY)
+        XCTAssertEqual(appearance.frame.minY, customizations.frame.maxY, accuracy: 2)
+        XCTAssertEqual(app.cells.matching(identifier: "settings-signing-identities").count, 1)
+        attach("settings0811-account-and-settings-groups-light")
+        appearance.tap()
+        app.buttons["appearance-mode"].tap()
+        app.buttons["Dunkel"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(account.waitForExistence(timeout: 5))
+        attach("settings0811-account-and-settings-groups-dark")
+    }
+
+    func test019AlternateIconOnHomeScreen() throws {
+        app.terminate()
+        app.launchArguments += ["-hasCompletedOnboarding", "YES", "-zLoader.appearance", "light"]
+        app.launch()
+        app.buttons["Einstellungen"].firstMatch.tap()
+        let appearance = app.cells["settings-appearance"]
+        for _ in 0..<8 where !appearance.isHittable { app.swipeUp() }
+        appearance.tap()
+        app.buttons["settings-change-app-icon"].tap()
+        let frost = app.cells["app-icon-SnowIcon"]
+        XCTAssertTrue(frost.waitForExistence(timeout: 10))
+        frost.tap()
+        dismissIconConfirmation()
+        XCTAssertTrue(frost.waitForExistence(timeout: 5))
+        let selected = NSPredicate(format: "value IN %@", ["Selected", "Ausgewählt"])
+        expectation(for: selected, evaluatedWith: frost)
+        waitForExpectations(timeout: 10)
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(XCUIApplication(bundleIdentifier: "com.apple.springboard").icons["zLoader"].waitForExistence(timeout: 10))
+        let screen = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screen)
+        attachment.name = "settings0811-frost-home-screen"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        app.activate()
+        let primary = app.cells["app-icon-AppIcon"]
+        // Activation returns before SpringBoard's zoom animation has finished.
+        // Wait for full-size cell geometry before synthesizing the next tap.
+        expectation(for: NSPredicate { _, _ in
+            primary.isHittable && primary.frame.width > self.app.frame.width * 0.99
+        }, evaluatedWith: primary)
+        waitForExpectations(timeout: 10)
+        primary.tap()
+        dismissIconConfirmation()
+        expectation(for: selected, evaluatedWith: primary)
+        waitForExpectations(timeout: 10)
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(XCUIApplication(bundleIdentifier: "com.apple.springboard").icons["zLoader"].waitForExistence(timeout: 10))
+        let original = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        original.name = "settings0811-original-home-screen"
+        original.lifetime = .keepAlways
+        add(original)
+        app.activate()
+        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        app.tabBars.buttons["Apps"].tap()
+        attach("settings0811-app-grid-transparent-icon-corners")
+    }
+
+    private func dismissIconConfirmation() {
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        if system.alerts.firstMatch.waitForExistence(timeout: 5) { system.alerts.buttons.firstMatch.tap() }
+        if app.alerts.firstMatch.exists {
+            XCTAssertFalse(app.alerts["Unable to Change App Icon"].exists)
+            app.alerts.buttons.firstMatch.tap()
+        }
+    }
+
     func test013SelectingCurrentAppKeepsItInForeground() throws {
         app.terminate()
         app.launchArguments += ["-hasCompletedOnboarding", "YES"]

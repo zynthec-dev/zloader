@@ -17,6 +17,8 @@ substitutes for the layered document. Export with Xcode Icon Composer's ictool:
   --width 1024 --height 1024 --scale 1
 ```
 
-The original alternate icon names are retained for saved user choices. Their
-static fallbacks are rendered from the same geometry by GenerateIcons.swift;
-the primary Xcode app-icon name is zLoaderIcon.
+The original BlueIcon, SnowIcon and DarkIcon names are retained for saved user
+choices. Each now has its own layered Icon Composer document, explicitly listed
+in Alternate App Icon Sets. Xcode generates its Home Screen resources and plist
+entries; the old asset-catalog icon sets are no longer used as system alternates.
+Static in-app previews use the same geometry. The primary icon is zLoaderIcon.

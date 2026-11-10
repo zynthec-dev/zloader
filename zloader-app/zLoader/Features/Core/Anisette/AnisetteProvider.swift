@@ -10,6 +10,17 @@ import Foundation
 import SideSign
 
 enum AnisetteProvider {
+    static func useMacServerForSignIn() {
+        // Discard only the old provider's provisioning. Keep account credentials,
+        // certificates and imported signing identities untouched.
+        AnisetteConfigManager.shared.anisetteAdiBlob = nil
+        Keychain.shared.adiPbProvider = nil
+        SideSign.AnisetteDataManager.shared.clearCache()
+        UserDefaults.standard.menuAnisetteURL = AppConstants.Anisette.Servers.defaultServerURL
+        UserDefaults.standard.disableAnisetteRotation = true
+        UserDefaults.standard.useOnDeviceAnisette = false
+    }
+
     static func fetch(handler: AnisetteServerHandler? = nil) async throws -> ALTAnisetteData {
         await AnisetteServersManager.shared.prepareMacAnisetteIfNeeded()
         if UserDefaults.standard.useOnDeviceAnisette {

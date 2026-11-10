@@ -70,6 +70,7 @@ class AltAppIconsViewController: UICollectionViewController
     private var headerRegistration: UICollectionView.SupplementaryRegistration<UICollectionViewListCell>!
     
     private var currentAlternateIconName: String? = UIApplication.shared.alternateIconName
+    private var isChangingIcon = false
         
     override func viewDidLoad()
     {
@@ -145,6 +146,7 @@ private extension AltAppIconsViewController
         let dataSource = CompositeCollectionViewDataSource<AltIcon>(dataSources: dataSources)
         dataSource.cellConfigurationHandler = { [weak self] cell, icon, indexPath in
             let cell = cell as! UICollectionViewListCell
+            cell.accessibilityIdentifier = "app-icon-\(icon.iconName)"
             
             let imageWidth = 44.0
             let font = UIFont(descriptor: UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body).bolded(), size: 0.0)
@@ -164,6 +166,7 @@ private extension AltAppIconsViewController
 
             let activeIconName = self?.currentAlternateIconName
             let isSelected = (activeIconName == icon.iconName) || (activeIconName == nil && icon.name == AltIcon.defaultName)
+            cell.accessibilityValue = isSelected ? NSLocalizedString("Selected", comment: "") : nil
 
             if isSelected
             {
@@ -201,23 +204,20 @@ extension AltAppIconsViewController
         let icon = self.dataSource.item(at: indexPath)
         let iconName = (icon.name == AltIcon.defaultName) ? nil : icon.iconName
         
-        guard self.currentAlternateIconName != iconName else { return }
-        
-        // Optimistically update selected icon name and reload UI so checkmark moves INSTANTLY
-        self.currentAlternateIconName = iconName
-        collectionView.reloadData()
+        guard !isChangingIcon, UIApplication.shared.supportsAlternateIcons,
+              UIApplication.shared.alternateIconName != iconName else { return }
+        isChangingIcon = true
         
         // If assigning primary icon, pass "nil" as alternate icon name.
         UIApplication.shared.setAlternateIconName(iconName) { [weak self] error in
             DispatchQueue.main.async {
                 guard let self = self else { return }
+                self.isChangingIcon = false
+                self.currentAlternateIconName = UIApplication.shared.alternateIconName
+                self.collectionView.reloadData()
                 
                 if let error
                 {
-                    // Revert checkmark if icon change failed
-                    self.currentAlternateIconName = UIApplication.shared.alternateIconName
-                    self.collectionView.reloadData()
-                    
                     let alertController = UIAlertController(title: NSLocalizedString("Unable to Change App Icon", comment: ""),
                                                             message: error.localizedDescription,
                                                             preferredStyle: .alert)

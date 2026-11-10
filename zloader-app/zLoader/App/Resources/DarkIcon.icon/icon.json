@@ -1,0 +1,59 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "srgb:0.06275,0.17255,0.16471,1"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.06275,0.17255,0.16471,1"
+      }
+    },
+    {
+      "appearance": "tinted",
+      "value": "system-light"
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "name": "zLoader ZL monogram",
+          "image-name-specializations": [
+            {
+              "value": "zl-dark.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "zl-dark.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "zl-mono.svg"
+            }
+          ],
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.12
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.1
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
