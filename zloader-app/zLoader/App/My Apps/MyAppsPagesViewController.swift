@@ -74,7 +74,10 @@ final class MyAppsPagesViewController: UIViewController, UIPageViewControllerDat
         menuStyle.title = String(localized: String.LocalizationValue(entries[active].0), table: "SettingsLayout")
         menuStyle.image = UIImage(systemName: entries[active].1)
         menuStyle.buttonSize = .large
+        menuStyle.titleLineBreakMode = .byWordWrapping
         pageMenu.configuration = menuStyle
+        pageMenu.titleLabel?.numberOfLines = 0
+        pageMenu.titleLabel?.adjustsFontForContentSizeCategory = true
         pageMenu.showsMenuAsPrimaryAction = true
         pageMenu.menu = UIMenu(children: entries.enumerated().map { index, entry in
             UIAction(title: String(localized: String.LocalizationValue(entry.0), table: "SettingsLayout"), image: UIImage(systemName: entry.1), state: active == index ? .on : .off) { [weak self] _ in
@@ -121,17 +124,15 @@ final class MyAppsPagesViewController: UIViewController, UIPageViewControllerDat
 
     private func updateToolbar() {
         updatePageLabels()
-        let settings = (tabBarController as? TabBarController).map { $0.makeSettingsButton() }
-        let settingsItems = [settings].compactMap { $0 }
         let add = navigationItem.leftBarButtonItems?.first
         if selection.selectedSegmentIndex == 1 {
             navigationItem.leftBarButtonItems = [add].compactMap { $0 }
-            navigationItem.rightBarButtonItems = settingsItems + ZLoaderContainerToolbarItems()
+            navigationItem.rightBarButtonItems = ZLoaderContainerToolbarItems()
         } else {
             containerSearch.isActive = false
             navigationItem.searchController = nil
             navigationItem.leftBarButtonItems = [add].compactMap { $0 }
-            navigationItem.rightBarButtonItems = settingsItems + (installed.navigationItem.rightBarButtonItems ?? [])
+            navigationItem.rightBarButtonItems = installed.navigationItem.rightBarButtonItems
         }
     }
 

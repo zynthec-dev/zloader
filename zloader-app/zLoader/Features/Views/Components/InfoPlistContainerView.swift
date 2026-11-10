@@ -355,7 +355,7 @@ struct InfoPlistRawXMLView: View {
                 
                 if isWrapped {
                     Text(xmlString)
-                        .font(.system(size: 11, design: .monospaced))
+                        .font(.system(.caption2, design: .monospaced))
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
                         #if !os(tvOS)
@@ -368,7 +368,7 @@ struct InfoPlistRawXMLView: View {
                 } else {
                     ScrollView(.horizontal, showsIndicators: true) {
                         Text(xmlString)
-                            .font(.system(size: 11, design: .monospaced))
+                            .font(.system(.caption2, design: .monospaced))
                             .padding()
                             #if !os(tvOS)
                             .background(Color(.secondarySystemBackground))
@@ -446,7 +446,7 @@ struct InfoPlistRawView: View {
                 
                 if isWrapped {
                     Text(jsonString)
-                        .font(.system(size: 11, design: .monospaced))
+                        .font(.system(.caption2, design: .monospaced))
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
                         #if !os(tvOS)
@@ -459,7 +459,7 @@ struct InfoPlistRawView: View {
                 } else {
                     ScrollView(.horizontal, showsIndicators: true) {
                         Text(jsonString)
-                            .font(.system(size: 11, design: .monospaced))
+                            .font(.system(.caption2, design: .monospaced))
                             .padding()
                             #if !os(tvOS)
                             .background(Color(.secondarySystemBackground))

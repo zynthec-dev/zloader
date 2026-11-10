@@ -256,7 +256,7 @@ private struct StorageLocationRowView: View {
             Spacer()
             
             Image(systemName: "chevron.right")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(.subheadline, weight: .semibold))
                 .foregroundColor(Color.secondary.opacity(0.4))
         }
         .padding(.vertical, 4)

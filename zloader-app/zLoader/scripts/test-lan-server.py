@@ -2,6 +2,7 @@
 """Real TLS, token isolation, range streaming and shutdown on local Wi-Fi."""
 import http.client
 import json
+import os
 import pathlib
 import plistlib
 import ssl
@@ -33,10 +34,12 @@ with tempfile.TemporaryDirectory(prefix='zloader-lan-test-') as tmp:
                 raise TimeoutError('Fixture server not ready')
             time.sleep(0.05)
         base = urllib.parse.urlsplit(status['url'])
+        if os.environ.get("ZLOADER_LOOPBACK_TEST") == "1": assert base.hostname == "127.0.0.1" and base.scheme == 'http'
         trust = ssl.create_default_context(cafile=str(folder / 'ca.pem'))
 
         def request(path, method='GET', headers=None):
-            connection = http.client.HTTPSConnection(base.hostname, base.port, context=trust, timeout=15)
+            connection = (http.client.HTTPConnection(base.hostname, base.port, timeout=15) if base.scheme == 'http'
+                          else http.client.HTTPSConnection(base.hostname, base.port, context=trust, timeout=15))
             try:
                 connection.request(method, path, headers=headers or {})
                 response = connection.getresponse()
@@ -71,7 +74,7 @@ with tempfile.TemporaryDirectory(prefix='zloader-lan-test-') as tmp:
             pass
         else:
             raise AssertionError('Server still reachable after stop')
-        print('PASS real TLS trust, token isolation, manifest, byte-range/HEAD, full IPA streaming and listener shutdown')
+        print('PASS ' + ('loopback HTTP' if os.environ.get('ZLOADER_LOOPBACK_TEST') == '1' else 'Wi-Fi TLS') + ' trust, token isolation, manifest, byte-range/HEAD, full IPA streaming and listener shutdown')
     finally:
         if process.poll() is None:
             process.kill()

@@ -43,7 +43,8 @@ class PairingFileEditAlertViewController: UIViewController {
         
         let label = UILabel()
         label.text = NSLocalizedString("Don't show this warning again", comment: "")
-        label.font = .systemFont(ofSize: 13)
+        label.font = .preferredFont(forTextStyle: .footnote)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .secondaryLabel
         label.isUserInteractionEnabled = true
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(toggleCheckbox))
@@ -63,7 +64,7 @@ class PairingFileEditAlertViewController: UIViewController {
             stackView.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
         
-        self.preferredContentSize = CGSize(width: 270, height: 36)
+        self.useAdaptiveAlertContent(preferredWidth: 270)
     }
     
     @objc func toggleCheckbox() {

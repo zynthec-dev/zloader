@@ -134,7 +134,7 @@ struct PairingFileDetailView: View {
     private var fileInfoSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("FILE INFORMATION")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(.footnote, weight: .semibold))
                 .foregroundColor(Color.secondary)
                 .padding(.horizontal, 4)
 
@@ -165,7 +165,7 @@ struct PairingFileDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(isEditing ? "EDIT RAW XML" : "RAW XML CONTENT")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(.footnote, weight: .semibold))
                     .foregroundColor(Color.secondary)
                 Spacer()
                 let displayed = isEditing ? editedContent : rawContent
@@ -179,7 +179,7 @@ struct PairingFileDetailView: View {
 
             if isEditing {
                 TextEditor(text: $editedContent)
-                    .font(.system(size: 12, weight: .regular, design: .monospaced))
+                    .font(.system(.caption, design: .monospaced, weight: .regular))
                     .foregroundColor(.primary)
                     .background(Color.black.opacity(0.3))
                     .cornerRadius(12)
@@ -187,7 +187,7 @@ struct PairingFileDetailView: View {
             } else if !rawContent.isEmpty {
                 ScrollView([.horizontal, .vertical]) {
                     Text(rawContent)
-                        .font(.system(size: 12, weight: .regular, design: .monospaced))
+                        .font(.system(.caption, design: .monospaced, weight: .regular))
                         .foregroundColor(Color.primary.opacity(0.9))
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -197,7 +197,7 @@ struct PairingFileDetailView: View {
                 .frame(minHeight: 300, maxHeight: 500)
             } else {
                 Text("No pairing file installed.")
-                    .font(.system(size: 14))
+                    .font(.system(.subheadline))
                     .foregroundColor(Color.primary.opacity(0.5))
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -209,15 +209,15 @@ struct PairingFileDetailView: View {
     private func metadataRow(label: String, value: String, valueColor: Color = .white) -> some View {
         HStack {
             Text(label)
-                .font(.system(size: 15))
+                .font(.system(.subheadline))
                 .foregroundColor(Color.primary.opacity(0.7))
             Spacer()
             Text(value)
-                .font(.system(size: 15, weight: .medium))
+                .font(.system(.subheadline, weight: .medium))
                 .foregroundColor(valueColor)
         }
         .padding(.horizontal, 16)
-        .frame(height: 44)
+        .frame(minHeight: 44)
     }
 
     private var divider: some View {

@@ -124,6 +124,8 @@ class MyAppsViewController: UICollectionViewController
         }
     }
     
+    private var measuredCollectionWidth: CGFloat = 0
+
     override func viewDidLoad()
     {
         super.viewDidLoad()
@@ -131,11 +133,12 @@ class MyAppsViewController: UICollectionViewController
         let add = UIBarButtonItem(image: UIImage(systemName: "plus"), style: .plain, target: self, action: #selector(sideloadApp(_:)))
         add.accessibilityLabel = NSLocalizedString("Install App", comment: "")
         add.accessibilityIdentifier = "my-apps-add"
-        let sign = UIBarButtonItem(image: UIImage(systemName: "signature"), style: .plain, target: self, action: #selector(openSigning(_:)))
-        sign.accessibilityLabel = String(localized: "Sign IPA", table: "AppActions")
-        sign.accessibilityIdentifier = "my-apps-sign"
         navigationItem.leftBarButtonItems = [add]
-        navigationItem.rightBarButtonItems = [sign]
+        navigationItem.rightBarButtonItems = []
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: MyAppsViewController, _: UITraitCollection) in
+            controller.cachedUpdateSizes.removeAll()
+            controller.collectionView.collectionViewLayout.invalidateLayout()
+        }
         // Allows us to intercept delegate callbacks.
         self.updatesDataSource.fetchedResultsController.delegate = self
         self.activeAppsDataSource.fetchedResultsController.delegate = self
@@ -252,6 +255,12 @@ class MyAppsViewController: UICollectionViewController
     override func viewDidLayoutSubviews()
     {
         super.viewDidLayoutSubviews()
+        let width = collectionView.bounds.width
+        if abs(width - measuredCollectionWidth) > 0.5 {
+            measuredCollectionWidth = width
+            cachedUpdateSizes.removeAll()
+            collectionView.collectionViewLayout.invalidateLayout()
+        }
     }
 
     override func viewDidAppear(_ animated: Bool)
@@ -367,7 +376,7 @@ class MyAppsViewController: UICollectionViewController
             self.tunnelStatusLabel?.removeFromSuperview()
             
             let titleText = NSLocalizedString("My Apps", comment: "")
-            let font = UIFont.systemFont(ofSize: 34, weight: .bold)
+            let font = UIFont.preferredFont(forTextStyle: .largeTitle)
             let textWidth = titleText.size(withAttributes: [.font: font]).width
             let leftMargin: CGFloat = 20
             
@@ -1185,18 +1194,12 @@ private extension MyAppsViewController
         )
     }
     
-    @objc private func openSigning(_ sender: UIBarButtonItem) {
-        (importHost?.navigationController ?? navigationController)?.pushSigningView(SignIPAView(onInstall: { [weak self] url in self?.installFromLibrary(url) }))
-    }
-
-    @objc private func openIPALibrary(_ sender: UIBarButtonItem) { showIPALibrary() }
-
     private func showIPALibrary() {
-        let library = CacheManagementView(signedIPAsOnly: true, onInstall: { [weak self] url in self?.installFromLibrary(url) })
-        (importHost?.navigationController ?? navigationController)?.pushViewController(ZLoaderHostingController(rootView: library), animated: true)
+        let library = IPALibraryView(onSelect: { [weak self] item in self?.installFromLibrary(item.url, displayName: item.name) })
+        (importHost?.navigationController ?? navigationController)?.pushSigningView(library)
     }
 
-    private func installFromLibrary(_ url: URL) {
+    private func installFromLibrary(_ url: URL, displayName: String? = nil) {
         // On iOS this controller is a child of the two-page My Apps host.
         // Pop to that navigation root rather than an unattached stack entry.
         #if !os(tvOS)
@@ -1206,9 +1209,9 @@ private extension MyAppsViewController
         #endif
         navigationController?.popToViewController(destination, animated: true)
         if let coordinator = navigationController?.transitionCoordinator {
-            coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.presentImportDialog(for: url) }
+            coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.presentImportDialog(for: url, displayName: displayName) }
         } else {
-            presentImportDialog(for: url)
+            presentImportDialog(for: url, displayName: displayName)
         }
     }
 
@@ -2091,10 +2094,10 @@ private extension MyAppsViewController
         self.presentImportDialog(for: url)
     }
 
-    private func presentImportDialog(for url: URL)
+    private func presentImportDialog(for url: URL, displayName: String? = nil)
     {
         #if !os(tvOS)
-        let controller = ZLoaderHostingController(rootView: IPAInstallDestinationView(filename: url.lastPathComponent,
+        let controller = ZLoaderHostingController(rootView: IPAInstallDestinationView(filename: displayName ?? url.lastPathComponent,
             checkDeviceAvailability: { [weak self] in
                 guard SigningIdentityStore.shared.pipelineMethod == .appleAccount,
                       AuthManager.shared.isAuthenticated else { return false }
@@ -2769,7 +2772,10 @@ extension MyAppsViewController: UICollectionViewDelegateFlowLayout
         switch section
         {
         case .noUpdates:
-            let size = CGSize(width: collectionView.bounds.width, height: max(80, 60 + UIFont.preferredFont(forTextStyle: .footnote).lineHeight))
+            let font = UIFont.preferredFont(forTextStyle: .footnote)
+            let text = NSLocalizedString("All Apps Up to Date", comment: "") as NSString
+            let textHeight = text.boundingRect(with: CGSize(width: max(1, collectionView.bounds.width - 24), height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil).height
+            let size = CGSize(width: collectionView.bounds.width, height: max(80, 65 + ceil(textHeight)))
             return size
             
         case .updates:
@@ -2823,9 +2829,9 @@ extension MyAppsViewController: UICollectionViewDelegateFlowLayout
             return CGSize(width: collectionView.bounds.width, height: height)
             
         case .activeApps: return CGSize(width: collectionView.bounds.width,
-            height: self.isRefreshingAllApps ? 54 : 29)
+            height: max(self.isRefreshingAllApps ? 54 : 29, UIFont.preferredFont(forTextStyle: .title2).lineHeight + UIFont.preferredFont(forTextStyle: .body).lineHeight * 2 + 28))
         case .inactiveApps where self.inactiveAppsDataSource.itemCount == 0: return .zero
-        case .inactiveApps: return CGSize(width: collectionView.bounds.width, height: 29)
+        case .inactiveApps: return CGSize(width: collectionView.bounds.width, height: UIFont.preferredFont(forTextStyle: .title2).lineHeight + UIFont.preferredFont(forTextStyle: .body).lineHeight + 20)
         }
     }
     
@@ -2847,7 +2853,7 @@ extension MyAppsViewController: UICollectionViewDelegateFlowLayout
 
             // NOTE: double dequeue of cell has been discontinued
             // TODO: Using harcoded value until this is fixed
-            return CGSize(width: collectionView.bounds.width, height: 60.5)
+            return CGSize(width: collectionView.bounds.width, height: max(60.5, UIFont.preferredFont(forTextStyle: .body).lineHeight + 32))
         }
         
         switch section

@@ -65,7 +65,10 @@ for name, url, license_name, license_url, authors in [
     cached = CACHE / (name.replace('/', '-').replace(' ', '-') + '.txt')
     if not cached.exists(): cached.write_bytes(fetch(license_url))
     revision = git('Dependencies/SideSign', 'rev-parse', 'HEAD') if name == 'SideSign' else upstream['revision']
-    add(name, 'Libraries', url, revision, license_name, [('License', cached.read_text())], authors)
+    texts = [('License', cached.read_text())]
+    if name == 'ZSign / Feather':
+        texts.append(('Installation protocol reference', 'Independent semi-local installation uses a public HTTPS manifest and a loopback IPA server, following the protocol documented by Feather (Samara and contributors). Reference: https://github.com/claration/feather/blob/31ab6de455f2a6108f6830e343dee826310c03be/Feather/Backend/Server/ServerInstaller%2BCompute.swift . No Feather source was copied for this installer.'))
+    add(name, 'Libraries', url, revision, license_name, texts, authors)
 add('LocalDevVPN / StosVPN transport design', 'Projects', 'https://github.com/jkcoxson/LocalDevVPN', 'Retained original transport notices', 'Original license notices',
     [(name, read('zLoader/Features/Resources/Credits/' + name + '.md')) for name in ['LocalDevVPN-License', 'LocalDevVPN-License-old']], 'Stossy11, jkcoxson and the SideStore Team')
 add('Minimuxer', 'Libraries', remote('Dependencies/minimuxer'), git('Dependencies/minimuxer', 'rev-parse', 'HEAD'), 'AGPL-3.0', notices('Dependencies/minimuxer'), 'jkcoxson, SideStore and contributors')

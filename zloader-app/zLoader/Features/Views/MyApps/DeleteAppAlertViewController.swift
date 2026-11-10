@@ -43,7 +43,8 @@ class DeleteAppAlertViewController: UIViewController {
         
         let label = UILabel()
         label.text = NSLocalizedString("Uninstall from device", comment: "")
-        label.font = .systemFont(ofSize: 14)
+        label.font = .preferredFont(forTextStyle: .subheadline)
+        label.adjustsFontForContentSizeCategory = true
         label.isUserInteractionEnabled = true
         let tap = UITapGestureRecognizer(target: self, action: #selector(toggleCheckbox))
         label.addGestureRecognizer(tap)
@@ -63,7 +64,7 @@ class DeleteAppAlertViewController: UIViewController {
         ])
         
         updateButtonImage(checkboxButton, isChecked: isChecked)
-        self.preferredContentSize = CGSize(width: 270, height: 36)
+        self.useAdaptiveAlertContent(preferredWidth: 270)
     }
     
     @objc func toggleCheckbox() {

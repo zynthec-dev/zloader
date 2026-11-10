@@ -282,7 +282,7 @@ public struct InfoPlistCustomizationCoreView: View {
                 trailing: SwiftUI.Button("Proceed") {
                     handleProceed()
                 }
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(.callout, weight: .bold))
             )
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -383,11 +383,11 @@ public struct InfoPlistCustomizationCoreView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Text(currentTarget.name)
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.system(.subheadline, weight: .semibold))
                                 .foregroundColor(.primary)
 
                             Text(currentTarget.isExtension ? "Extension" : "Main App")
-                                .font(.system(size: 10, weight: .semibold))
+                                .font(.system(.caption2, weight: .semibold))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(Color.secondary.opacity(0.15))
@@ -396,15 +396,15 @@ public struct InfoPlistCustomizationCoreView: View {
                         }
 
                         Text(selectedTargetID)
-                            .font(.system(size: 11, design: .monospaced))
+                            .font(.system(.caption2, design: .monospaced))
                             .foregroundColor(.secondary)
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Spacer()
 
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(.caption, weight: .semibold))
                         .foregroundColor(.secondary)
                 }
                 .padding(.horizontal, 14)
@@ -467,10 +467,10 @@ public struct InfoPlistCustomizationCoreView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Customize Info.plist")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(.body, weight: .semibold))
                     .foregroundColor(.primary)
                 Text("Review and adjust app metadata before installing")
-                    .font(.system(size: 12))
+                    .font(.system(.caption))
                     .foregroundColor(.secondary)
             }
 
@@ -509,7 +509,7 @@ public struct InfoPlistCustomizationCoreView: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                         Text(bundleID)
-                            .font(.system(size: 14, design: .monospaced))
+                            .font(.system(.subheadline, design: .monospaced))
                             .foregroundColor(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.vertical, 8)
@@ -532,7 +532,7 @@ public struct InfoPlistCustomizationCoreView: View {
                             autocapitalization: .none,
                             onCommit: { hideKeyboard() }
                         )
-                        .frame(height: 22)
+                        .frame(minHeight: 22)
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
@@ -556,11 +556,11 @@ public struct InfoPlistCustomizationCoreView: View {
                     }) {
                         HStack {
                             Text("Append Team ID to Bundle Identifier")
-                                .font(.system(size: 14, weight: .regular))
+                                .font(.system(.subheadline, weight: .regular))
                                 .foregroundColor(.primary)
                             Spacer()
                             Image(systemName: appendTeamID ? "checkmark.circle.fill" : "circle")
-                                .font(.system(size: 20))
+                                .font(.system(.title3))
                                 .foregroundColor(appendTeamID ? .blue : .secondary)
                         }
                         .contentShape(Rectangle())
@@ -577,7 +577,7 @@ public struct InfoPlistCustomizationCoreView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                     TextField("My App", text: $displayName)
-                        .font(.system(size: 15))
+                        .font(.system(.subheadline))
                         .autocapitalization(.words)
                         .disableAutocorrection(true)
                         .submitLabel(.done)
@@ -592,7 +592,7 @@ public struct InfoPlistCustomizationCoreView: View {
             if let existingName = matchingExistingAppName {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(.caption, weight: .semibold))
                         .foregroundColor(.orange)
                     Text("Matches installed app \"\(existingName)\" — will update existing app")
                         .font(.footnote)
@@ -621,7 +621,7 @@ public struct InfoPlistCustomizationCoreView: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                         TextField("1.0.0", text: $versionString)
-                            .font(.system(size: 15))
+                            .font(.system(.subheadline))
                             .autocapitalization(.none)
                             .disableAutocorrection(true)
                             .submitLabel(.done)
@@ -637,7 +637,7 @@ public struct InfoPlistCustomizationCoreView: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                         TextField("1", text: $buildNumber)
-                            .font(.system(size: 15))
+                            .font(.system(.subheadline))
                             .autocapitalization(.none)
                             .disableAutocorrection(true)
                             .submitLabel(.done)
@@ -655,7 +655,7 @@ public struct InfoPlistCustomizationCoreView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                     TextField("15.0", text: $minimumOSVersion)
-                        .font(.system(size: 15))
+                        .font(.system(.subheadline))
                         .autocapitalization(.none)
                         .disableAutocorrection(true)
                         .submitLabel(.done)
@@ -677,7 +677,7 @@ public struct InfoPlistCustomizationCoreView: View {
                 Toggle(isOn: $fileSharingEnabled) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Enable iTunes File Sharing")
-                            .font(.system(size: 15))
+                            .font(.system(.subheadline))
                             .foregroundColor(.primary)
                         Text("Exposes Documents directory via Finder/iTunes")
                             .font(.footnote)
@@ -693,7 +693,7 @@ public struct InfoPlistCustomizationCoreView: View {
                 Toggle(isOn: $openingDocumentsInPlace) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Open Documents In Place")
-                            .font(.system(size: 15))
+                            .font(.system(.subheadline))
                             .foregroundColor(.primary)
                         Text("Allows Files app to edit documents directly")
                             .font(.footnote)
@@ -721,9 +721,9 @@ public struct InfoPlistCustomizationCoreView: View {
                 }) {
                     HStack(spacing: 4) {
                         Text(isShowingRawKeys ? "Collapse" : "Expand (\(rawEntries.count))")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(.footnote, weight: .medium))
                         Image(systemName: isShowingRawKeys ? "chevron.up" : "chevron.down")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(.caption2, weight: .semibold))
                     }
                     .foregroundColor(.blue)
                     .padding(.trailing, 16)
@@ -735,16 +735,16 @@ public struct InfoPlistCustomizationCoreView: View {
                     HStack(spacing: 8) {
                         HStack {
                             Image(systemName: "magnifyingglass")
-                                .font(.system(size: 14))
+                                .font(.system(.subheadline))
                                 .foregroundColor(.secondary)
                             TextField("Filter keys...", text: $rawSearchQuery)
-                                .font(.system(size: 14))
+                                .font(.system(.subheadline))
                                 .submitLabel(.done)
                                 .onSubmit { hideKeyboard() }
                             if !rawSearchQuery.isEmpty {
                                 SwiftUI.Button(action: { rawSearchQuery = "" }) {
                                     Image(systemName: "xmark.circle.fill")
-                                        .font(.system(size: 13))
+                                        .font(.system(.footnote))
                                         .foregroundColor(.secondary)
                                 }
                             }
@@ -759,7 +759,7 @@ public struct InfoPlistCustomizationCoreView: View {
                                 Image(systemName: "plus")
                                 Text("Add")
                             }
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(.subheadline, weight: .semibold))
                             .foregroundColor(.blue)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
@@ -797,7 +797,7 @@ public struct InfoPlistCustomizationCoreView: View {
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(item.key)
-                    .font(.system(size: 13, weight: .medium, design: .monospaced))
+                    .font(.system(.footnote, design: .monospaced, weight: .medium))
                     .foregroundColor(.primary)
                     .lineLimit(isExpanded ? nil : 1)
                     .contentShape(Rectangle())
@@ -812,7 +812,7 @@ public struct InfoPlistCustomizationCoreView: View {
                     }
                 Spacer()
                 Text(item.type.rawValue)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(.caption2, weight: .semibold))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(Color.blue.opacity(0.12))
@@ -823,7 +823,7 @@ public struct InfoPlistCustomizationCoreView: View {
                     rawEntries.removeAll { $0.key == item.key }
                 }) {
                     Image(systemName: "trash")
-                        .font(.system(size: 12))
+                        .font(.system(.caption))
                         .foregroundColor(.red.opacity(0.8))
                 }
                 .buttonStyle(.plain)
@@ -841,7 +841,7 @@ public struct InfoPlistCustomizationCoreView: View {
                     .pickerStyle(.segmented)
                 } else {
                     TextField("Value", text: $rawEntries[targetIdx].value)
-                        .font(.system(size: 13, design: .monospaced))
+                        .font(.system(.footnote, design: .monospaced))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(Color(UIColor.tertiarySystemGroupedBackground))
@@ -920,7 +920,7 @@ public struct InfoPlistCustomizationCoreView: View {
     private func sectionHeader(title: String, icon: String) -> some View {
         HStack(spacing: 5) {
             Image(systemName: icon)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(.caption2, weight: .semibold))
             Text(title)
                 .font(.caption)
                 .fontWeight(.semibold)

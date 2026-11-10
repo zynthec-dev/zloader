@@ -88,6 +88,7 @@ final class NoUpdatesCollectionViewCell: UICollectionViewCell
         completeLabel.text = NSLocalizedString("All Apps Up to Date", comment: "")
         completeLabel.font = .preferredFont(forTextStyle: .footnote)
         completeLabel.adjustsFontForContentSizeCategory = true
+        completeLabel.numberOfLines = 0
         completeLabel.textColor = .label
         completeLabel.textAlignment = .center
         completeLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -98,7 +99,8 @@ final class NoUpdatesCollectionViewCell: UICollectionViewCell
             completeLabel.leadingAnchor.constraint(greaterThanOrEqualTo: blurView.contentView.leadingAnchor, constant: 12),
             completeLabel.trailingAnchor.constraint(lessThanOrEqualTo: blurView.contentView.trailingAnchor, constant: -12),
             completeImage.centerXAnchor.constraint(equalTo: blurView.contentView.centerXAnchor),
-            completeImage.centerYAnchor.constraint(equalTo: blurView.contentView.centerYAnchor, constant: -10),
+            completeImage.topAnchor.constraint(equalTo: blurView.contentView.topAnchor, constant: 16),
+            completeLabel.bottomAnchor.constraint(lessThanOrEqualTo: blurView.contentView.bottomAnchor, constant: -16),
             completeImage.widthAnchor.constraint(equalToConstant: 28),
             completeImage.heightAnchor.constraint(equalToConstant: 28)
         ])

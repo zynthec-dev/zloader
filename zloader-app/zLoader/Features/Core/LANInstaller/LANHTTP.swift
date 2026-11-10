@@ -48,13 +48,36 @@ enum LANHTTP {
             "metadata": ["bundle-identifier": bundleID, "bundle-version": version, "kind": "software", "title": name]
         ]]], format: .xml, options: 0)
     }
-    static func page(base: URL, name: String) -> Data {
+    static func installationURL(base: URL) -> URL {
+        installationURL(manifest: base.appendingPathComponent("manifest.plist"))
+    }
+
+    static func installationURL(manifest: URL) -> URL {
+        var url = URLComponents()
+        url.scheme = "itms-services"
+        url.host = ""
+        url.queryItems = [URLQueryItem(name: "action", value: "download-manifest"),
+                          URLQueryItem(name: "url", value: manifest.absoluteString)]
+        return url.url!
+    }
+
+    static func semiLocalInstallationURL(base: URL, bundleID: String, version: String, name: String) throws -> URL {
+        guard base.scheme == "http", base.host == "127.0.0.1", base.port != nil else { throw Failure.badRequest }
+        var manifest = URLComponents(string: "https://source.zloader.de/install/manifest.plist")!
+        manifest.queryItems = [URLQueryItem(name: "url", value: base.appendingPathComponent("app.ipa").absoluteString),
+            URLQueryItem(name: "bundleid", value: bundleID), URLQueryItem(name: "version", value: version), URLQueryItem(name: "name", value: name)]
+        // URLSearchParams uses form decoding, where a literal plus means space.
+        manifest.percentEncodedQuery = manifest.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        return installationURL(manifest: manifest.url!)
+    }
+
+    static func page(base: URL, name: String, systemURL: URL? = nil) -> Data {
         let safeName = name.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: "\"", with: "&quot;")
-        var url = URLComponents(); url.scheme = "itms-services"; url.host = ""; url.queryItems = [URLQueryItem(name: "action", value: "download-manifest"), URLQueryItem(name: "url", value: base.appendingPathComponent("manifest.plist").absoluteString)]
-        let link = (url.string ?? "").replacingOccurrences(of: "&", with: "&amp;")
+        let url = systemURL ?? installationURL(base: base)
+        let link = url.absoluteString.replacingOccurrences(of: "&", with: "&amp;")
         return Data("""
         <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>zLoader IPA Installer</title>
-        <style>body{font:17px system-ui;max-width:36em;margin:3em auto;padding:1em;color:CanvasText;background:Canvas;color-scheme:light dark}a{display:block;margin:1em 0;padding:1em;border-radius:1em;background:#147d60;color:white;text-decoration:none}</style>
+        <style>body{font:17px system-ui;max-width:36em;margin:3em auto;padding:1em;color:CanvasText;background:Canvas;color-scheme:light dark}a{display:block;margin:1em 0;padding:1em;border-radius:1em;background:#40B5AD;color:#102C2A;text-decoration:none}</style>
         <h1>\(safeName)</h1><p>The IPA must be signed for this device. HTTPS trust does not grant app signing permissions. Keep zLoader open on the sender.</p>
         <a href="\(link)">Install App</a><a href="app.ipa">Download IPA</a><p>Install the shared zLoader certificate profile and enable its full trust in Settings → General → About → Certificate Trust Settings before installation.</p></html>
         """.utf8)

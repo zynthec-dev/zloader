@@ -433,7 +433,7 @@ struct AppIconView: View {
                 Color.gray.opacity(0.15)
                     .overlay(
                         Image(systemName: "app")
-                            .font(.system(size: 24))
+                            .font(.system(.title2))
                             .foregroundColor(.secondary)
                     )
             }

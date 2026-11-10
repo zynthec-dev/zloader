@@ -76,7 +76,7 @@ struct SignableCertificateRowView: View {
                 .foregroundColor(Color.secondary)
                 
                 if let status = statusText {
-                    Text("\(Text("Status: ").font(.footnote))\(Text(status).font(.system(size: 10, weight: .bold)))")
+                    Text("\(Text("Status: ").font(.footnote))\(Text(status).font(.system(.caption2, weight: .bold)))")
                     .foregroundColor(isAppCert ? .green : .cyan)
                 }
             }
@@ -206,7 +206,8 @@ final class SignableCertificatesListViewController: UITableViewController {
             Keys: public + private
             """
             cell.textLabel?.textColor = .white
-            cell.textLabel?.font = .systemFont(ofSize: 12, weight: .regular)
+            cell.textLabel?.font = .preferredFont(forTextStyle: .footnote)
+            cell.textLabel?.adjustsFontForContentSizeCategory = true
             cell.backgroundColor = .clear
             cell.accessoryType = isCurrent ? .checkmark : .none
             cell.tintColor = .green

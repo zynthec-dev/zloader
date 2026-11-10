@@ -12,10 +12,10 @@ extension TabBarController
 {
     private enum Tab: Int, CaseIterable
     {
-        case news
+        case home
         case sources
         case myApps
-        case browse
+        case settings
     }
 }
 
@@ -25,7 +25,6 @@ final class TabBarController: UITabBarController
     
     private var _viewDidAppear = false
     private var lastShowsTabLabels: Bool?
-    private var settingsController: UIViewController?
     
     private var sourcesViewController: SourcesViewController!
     
@@ -45,23 +44,16 @@ final class TabBarController: UITabBarController
         super.viewDidLoad()
         debugLog("[TabBarController] viewDidLoad()")
         tabBar.tintColor = .altPrimary
-        if let settingsNavigation = viewControllers?.last as? UINavigationController,
-           settingsNavigation.viewControllers.first is SettingsViewController {
-            settingsController = settingsNavigation.viewControllers.first
-            settingsNavigation.setViewControllers([], animated: false)
-            setViewControllers(Array((viewControllers ?? []).dropLast()), animated: false)
-        }
-        
         let tabs: [(String, String, String)] = [
-            ("News", "text.bubble", "text.bubble.fill"),
+            ("Home", "safari", "safari.fill"),
             ("Sources", "square.stack.3d.up", "square.stack.3d.up.fill"),
             ("Apps", "square.grid.2x2", "square.grid.2x2.fill"),
-            ("Browse", "safari", "safari.fill")
+            ("Settings", "gearshape", "gearshape")
         ]
         let configuration = UIImage.SymbolConfiguration(textStyle: .body)
         for (index, controller) in (viewControllers ?? []).enumerated() where index < tabs.count {
             let (title, image, selected) = tabs[index]
-            controller.tabBarItem.title = (title == "News" || title == "Apps") ? title : NSLocalizedString(title, comment: "")
+            controller.tabBarItem.title = title == "Apps" ? title : NSLocalizedString(title, comment: "")
             controller.tabBarItem.accessibilityLabel = controller.tabBarItem.title
             controller.tabBarItem.accessibilityIdentifier = "main-tab-\(index)"
             controller.tabBarItem.image = UIImage(systemName: image, withConfiguration: configuration)
@@ -76,33 +68,13 @@ final class TabBarController: UITabBarController
             navigation.setViewControllers([MyAppsPagesViewController(installed: installed)], animated: false)
         }
         if UserDefaults.standard.bool(forKey: "zLoader.pendingContainerPage") { showContainers() }
-        #else
-        if let navigation = viewControllers?[Tab.myApps.rawValue] as? UINavigationController,
-           let installed = navigation.viewControllers.first {
-            installed.navigationItem.rightBarButtonItems = [makeSettingsButton()] + (installed.navigationItem.rightBarButtonItems ?? [])
-        }
         #endif
         updateTabLabels()
     }
     
-    func makeSettingsButton() -> UIBarButtonItem {
-        let item = UIBarButtonItem(image: UIImage(systemName: "gearshape"), primaryAction: UIAction { [weak self] _ in
-            self?.showSettings()
-        })
-        item.accessibilityLabel = NSLocalizedString("Settings", comment: "")
-        item.accessibilityIdentifier = "my-apps-settings"
-        return item
-    }
-
     func showSettings() {
-        guard let settingsController,
-              let navigation = viewControllers?[Tab.myApps.rawValue] as? UINavigationController else { return }
-        selectedIndex = Tab.myApps.rawValue
-        if navigation.viewControllers.contains(settingsController) {
-            navigation.popToViewController(settingsController, animated: true)
-        } else {
-            navigation.pushViewController(settingsController, animated: true)
-        }
+        selectedIndex = Tab.settings.rawValue
+        (viewControllers?[Tab.settings.rawValue] as? UINavigationController)?.popToRootViewController(animated: true)
     }
 
     @objc nonisolated private func tabLabelsChanged() {

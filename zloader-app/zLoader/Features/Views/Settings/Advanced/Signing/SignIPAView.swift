@@ -2,6 +2,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SignIPAView: View {
+    var initialIPA: URL? = nil
+    var initialIPAName: String? = nil
     var onInstall: ((URL) -> Void)? = nil
     @ObservedObject private var identities = SigningIdentityStore.shared
     @State private var preparation: SignIPAPreparation?
@@ -10,6 +12,8 @@ struct SignIPAView: View {
     @State private var method: SigningMethod = AuthManager.shared.isAuthenticated ? .appleAccount : .importedCertificate
     @State private var ipa: URL?
     @State private var importingIPA = false
+    @State private var choosingLibrary = false
+    @State private var ipaName: String?
     @State private var importingProfiles = false
     @State private var isSigning = false
     @State private var result: URL?
@@ -29,7 +33,15 @@ struct SignIPAView: View {
     var body: some View {
         List {
             Section("IPA") {
-                SwiftUI.Button(ipa?.lastPathComponent ?? NSLocalizedString("Choose IPA", comment: "")) { importingIPA = true }
+                Menu {
+                    SwiftUI.Button("Choose from Library") { choosingLibrary = true }
+                    SwiftUI.Button("Choose from Files") { importingIPA = true }
+                } label: {
+                    Text(verbatim: ipaName ?? ipa?.lastPathComponent ?? NSLocalizedString("Choose IPA", comment: ""))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("signing-choose-ipa")
             }.zLoaderSettingsRows()
             Section("Edit Before Signing") {
                 Toggle("Customize Info.plist", isOn: $customization.infoPlist)
@@ -81,13 +93,13 @@ struct SignIPAView: View {
                 SwiftUI.Button("Sign App") { Task { await sign() } }
                     .disabled(ipa == nil || isSigning || !canUseSigningMethod)
                 if isSigning { ProgressView("Signing…") }
-                if let result {
-                    ShareLink("Share Signed IPA", item: result)
-                    NavigationLink { CacheManagementView(signedIPAsOnly: true, onInstall: onInstall) } label: { SettingsEntryLabel(title: "IPA Library") }
+                if result != nil {
+                    Label("Saved to Library", systemImage: "checkmark.circle")
+                        .foregroundStyle(.secondary)
                 }
             } footer: {
                 Group {
-                    Text("Signing without installation always saves the IPA in Signed IPAs. The receiving device must be authorized by every embedded profile. A wildcard profile does not grant additional capabilities.")
+                    Text("Signed IPAs are saved in your library. Every embedded profile must authorize the receiving device.")
                 }
             }.zLoaderSettingsRows()
         }
@@ -96,14 +108,24 @@ struct SignIPAView: View {
         .labelStyle(.titleAndIcon)
         .disabled(isSigning)
         .onAppear {
+            if ipa == nil { ipa = initialIPA; ipaName = initialIPAName }
             if identities.pipelineMethod == .importedCertificate { method = .importedCertificate }
             selectOfflineIdentityIfNeeded()
         }
         .onChange(of: identities.identities) { _, _ in selectOfflineIdentityIfNeeded() }
         .onChange(of: identityID) { _, _ in preparation = nil; result = nil }
         .onChange(of: method) { _, _ in preparation = nil; result = nil }
+        .sheet(isPresented: $choosingLibrary) {
+            NavigationStack {
+                UnsignedIPALibraryPicker { item in
+                    ipa = item.url; ipaName = item.name; result = nil; preparation = nil
+                    choosingLibrary = false
+                }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { SwiftUI.Button("Cancel") { choosingLibrary = false } } }
+            }
+        }
         .fileImporter(isPresented: $importingIPA, allowedContentTypes: [UTType(filenameExtension: "ipa") ?? .data]) { selection in
-            do { ipa = try selection.get(); result = nil; preparation = nil } catch { errorMessage = error.localizedDescription }
+            do { ipa = try selection.get(); ipaName = nil; result = nil; preparation = nil } catch { errorMessage = error.localizedDescription }
         }
         .fileImporter(isPresented: $importingProfiles, allowedContentTypes: [.data], allowsMultipleSelection: true) { selection in
             do {

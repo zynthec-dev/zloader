@@ -1,53 +1,30 @@
 @preconcurrency import UIKit
 import CoreData
 
-@MainActor final class SourceIPAExporter: NSObject {
+@MainActor final class SourceIPAExporter {
     static let shared = SourceIPAExporter()
     private var isBusy = false
-    private var exportDirectory: URL?
     private struct Busy: LocalizedError {
-        var errorDescription: String? { NSLocalizedString("Finish the current IPA export first.", comment: "") }
+        var errorDescription: String? { NSLocalizedString("Wait for the current IPA download to finish.", comment: "") }
     }
 
-    func export(_ app: StoreApp, from presenter: UIViewController) async throws {
+    func downloadToLibrary(_ app: StoreApp) async throws {
         guard !isBusy else { throw Busy() }
         guard let version = app.latestAvailableVersion ?? app.versions.first else { return }
         let request = SourceIPADownloadRequest(url: version.downloadURL, name: app.name,
                                                version: version.version, sha256: version.sha256)
         isBusy = true
-        do {
-            let file = try await SourceIPAFile.download(request)
-            exportDirectory = file.deletingLastPathComponent()
-            try Task.checkCancellation()
-            guard presenter.viewIfLoaded?.window != nil else { finish(); return }
-            #if !os(tvOS)
-            let picker = UIDocumentPickerViewController(forExporting: [file], asCopy: true)
-            picker.delegate = self
-            presenter.present(picker, animated: true)
-            #else
-            TVWebFileTransferManager.shared.startExport(fileURL: file, title: "Export IPA", presentingVC: presenter) { [weak self] in
-                self?.finish()
-            }
-            #endif
-        } catch {
-            finish()
-            throw error
+        defer { isBusy = false }
+        let file = try await SourceIPAFile.download(request)
+        defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        let worker = Task.detached {
+            // Validate actual app metadata before making a file visible in the library.
+            _ = try SignedIPASummary.read(file)
+            return try DownloadedIPAStore.save(file, filename: request.filename)
         }
-    }
-
-    private func finish() {
-        if let exportDirectory { try? FileManager.default.removeItem(at: exportDirectory) }
-        exportDirectory = nil
-        isBusy = false
+        _ = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
     }
 }
-
-#if !os(tvOS)
-extension SourceIPAExporter: UIDocumentPickerDelegate {
-    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finish() }
-    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { finish() }
-}
-#endif
 
 @MainActor enum SourceAppAccess {
     static func canInstall(_ app: StoreApp) -> Bool {

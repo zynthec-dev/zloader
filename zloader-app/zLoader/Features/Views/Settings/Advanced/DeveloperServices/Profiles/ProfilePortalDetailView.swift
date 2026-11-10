@@ -122,7 +122,7 @@ struct ProfilePortalDetailView: View {
                                             .foregroundColor(hasKey ? .green : .secondary)
                                         if hasKey {
                                             Image(systemName: "key.fill")
-                                                .font(.system(size: 9))
+                                                .font(.system(.caption2))
                                                 .foregroundColor(.green)
                                         }
                                     }

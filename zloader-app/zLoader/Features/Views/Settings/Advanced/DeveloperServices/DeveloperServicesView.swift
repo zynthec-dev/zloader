@@ -57,7 +57,7 @@ struct DeveloperServicesView: View {
                     NavigationLink(destination: AppIDsListView(viewModel: viewModel, presentingViewController: presentingViewController)) {
                         HStack(spacing: 14) {
                             Image(systemName: "app.badge.checkmark")
-                                .font(.system(size: 20, weight: .regular))
+                                .font(.system(.title3, weight: .regular))
                                 .foregroundStyle(Color(uiColor: theme.symbolColor))
                                 .frame(width: 24, height: 24)
                             VStack(alignment: .leading, spacing: 2) {
@@ -74,7 +74,7 @@ struct DeveloperServicesView: View {
                     NavigationLink(destination: ProfilesListView(viewModel: viewModel, presentingViewController: presentingViewController)) {
                         HStack(spacing: 14) {
                             Image(systemName: "doc.plaintext")
-                                .font(.system(size: 20, weight: .regular))
+                                .font(.system(.title3, weight: .regular))
                                 .foregroundStyle(Color(uiColor: theme.symbolColor))
                                 .frame(width: 24, height: 24)
                             VStack(alignment: .leading, spacing: 2) {
@@ -91,7 +91,7 @@ struct DeveloperServicesView: View {
                     NavigationLink(destination: AppGroupsListView(viewModel: viewModel, presentingViewController: presentingViewController)) {
                         HStack(spacing: 14) {
                             Image(systemName: "person.2")
-                                .font(.system(size: 20, weight: .regular))
+                                .font(.system(.title3, weight: .regular))
                                 .foregroundStyle(Color(uiColor: theme.symbolColor))
                                 .frame(width: 24, height: 24)
                             VStack(alignment: .leading, spacing: 2) {
@@ -108,7 +108,7 @@ struct DeveloperServicesView: View {
                     NavigationLink(destination: DevicesListView(viewModel: viewModel, presentingViewController: presentingViewController)) {
                         HStack(spacing: 14) {
                             Image(systemName: "iphone.and.arrow.forward")
-                                .font(.system(size: 20, weight: .regular))
+                                .font(.system(.title3, weight: .regular))
                                 .foregroundStyle(Color(uiColor: theme.symbolColor))
                                 .frame(width: 24, height: 24)
                             VStack(alignment: .leading, spacing: 2) {

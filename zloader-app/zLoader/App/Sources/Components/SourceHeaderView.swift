@@ -47,6 +47,8 @@ class SourceHeaderView: NibView
         let fontDescriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .title3).withSymbolicTraits(.traitBold)!
         let titleFont = UIFont(descriptor: fontDescriptor, size: 0.0)
         self.titleLabel.font = titleFont
+        self.titleLabel.adjustsFontForContentSizeCategory = true
+        self.titleLabel.numberOfLines = 0
         
         self.websiteButton.setTitle(nil, for: .normal)
         self.websiteButton.titleLabel?.font = UIFont.preferredFont(forTextStyle: .subheadline)
@@ -57,7 +59,7 @@ class SourceHeaderView: NibView
         
         self.websiteButtonContainerView.clipsToBounds = true
         self.websiteButtonContainerView.layer.cornerRadius = 14 // 22 - inset (8)
-        self.websiteButtonContainerView.heightAnchor.constraint(equalToConstant: 50).isActive = true
+        self.websiteButtonContainerView.heightAnchor.constraint(greaterThanOrEqualToConstant: 50).isActive = true
         
         if let stackView = self.findVerticalStackView(in: self)
         {

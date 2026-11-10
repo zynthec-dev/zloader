@@ -145,7 +145,7 @@ struct AppPermissionsCard<Permission: AppPermissionProtocol>: View
                     let text = Text(permission.localizedDisplayName)
                         .font(.body)
                         .bold()
-                        .minimumScaleFactor(0.33)
+                        .fixedSize(horizontal: false, vertical: true)
                         .lineLimit(.max) // Setting lineLimit to anything fixes text wrapping at large text sizes.
                     
                     let image = Image(systemName: permission.effectiveSymbolName)
@@ -195,7 +195,7 @@ struct AppPermissionsCard<Permission: AppPermissionProtocol>: View
             {
                 Text(usageDescription)
                     .font(.subheadline)
-                    .minimumScaleFactor(0.75)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .multilineTextAlignment(.leading)

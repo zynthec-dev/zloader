@@ -65,7 +65,8 @@ class SignOutAlertViewController: UIViewController {
         
         let certLabel = UILabel()
         certLabel.text = NSLocalizedString("Keep signing certificate", comment: "")
-        certLabel.font = .systemFont(ofSize: 14)
+        certLabel.font = .preferredFont(forTextStyle: .subheadline)
+        certLabel.adjustsFontForContentSizeCategory = true
         certLabel.isUserInteractionEnabled = true
         let certTap = UITapGestureRecognizer(target: self, action: #selector(toggleCertCheckbox))
         certLabel.addGestureRecognizer(certTap)
@@ -87,7 +88,8 @@ class SignOutAlertViewController: UIViewController {
         
         let anisetteLabel = UILabel()
         anisetteLabel.text = NSLocalizedString("Keep Anisette data", comment: "")
-        anisetteLabel.font = .systemFont(ofSize: 14)
+        anisetteLabel.font = .preferredFont(forTextStyle: .subheadline)
+        anisetteLabel.adjustsFontForContentSizeCategory = true
         anisetteLabel.isUserInteractionEnabled = true
         let anisetteTap = UITapGestureRecognizer(target: self, action: #selector(toggleAnisetteCheckbox))
         anisetteLabel.addGestureRecognizer(anisetteTap)
@@ -109,7 +111,8 @@ class SignOutAlertViewController: UIViewController {
         
         let anisetteHeadersLabel = UILabel()
         anisetteHeadersLabel.text = NSLocalizedString("Keep Anisette headers", comment: "")
-        anisetteHeadersLabel.font = .systemFont(ofSize: 14)
+        anisetteHeadersLabel.font = .preferredFont(forTextStyle: .subheadline)
+        anisetteHeadersLabel.adjustsFontForContentSizeCategory = true
         anisetteHeadersLabel.isUserInteractionEnabled = true
         let anisetteHeadersTap = UITapGestureRecognizer(target: self, action: #selector(toggleAnisetteHeadersCheckbox))
         anisetteHeadersLabel.addGestureRecognizer(anisetteHeadersTap)
@@ -131,7 +134,8 @@ class SignOutAlertViewController: UIViewController {
         
         let sideSignHeadersLabel = UILabel()
         sideSignHeadersLabel.text = NSLocalizedString("Keep SideSign headers", comment: "")
-        sideSignHeadersLabel.font = .systemFont(ofSize: 14)
+        sideSignHeadersLabel.font = .preferredFont(forTextStyle: .subheadline)
+        sideSignHeadersLabel.adjustsFontForContentSizeCategory = true
         sideSignHeadersLabel.isUserInteractionEnabled = true
         let sideSignHeadersTap = UITapGestureRecognizer(target: self, action: #selector(toggleSideSignHeadersCheckbox))
         sideSignHeadersLabel.addGestureRecognizer(sideSignHeadersTap)
@@ -155,7 +159,7 @@ class SignOutAlertViewController: UIViewController {
             mainStackView.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
         
-        self.preferredContentSize = CGSize(width: 270, height: 128)
+        self.useAdaptiveAlertContent(preferredWidth: 270)
     }
     
     @objc func toggleCertCheckbox() {

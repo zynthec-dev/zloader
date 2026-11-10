@@ -34,7 +34,7 @@ struct ActiveCertSectionView: View {
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) { hasCopiedActiveSerial = false }
                             } label: {
                                 Image(systemName: hasCopiedActiveSerial ? "checkmark" : "doc.on.doc")
-                                    .font(.system(size: 13))
+                                    .font(.system(.footnote))
                                     .foregroundColor(hasCopiedActiveSerial ? .green : .secondary)
                             }
                             .buttonStyle(.plain)
@@ -42,7 +42,7 @@ struct ActiveCertSectionView: View {
                         }
                         
                         let displaySerial = viewModel.displayActiveSerial(activeSerial)
-                        Text("\(Text("SN: ").font(.footnote))\(Text(displaySerial).font(.system(size: 13, design: .monospaced)))")
+                        Text("\(Text("SN: ").font(.footnote))\(Text(displaySerial).font(.system(.footnote, design: .monospaced)))")
                         .foregroundColor(.secondary)
                         #if !os(tvOS)
                         .onTapGesture {

@@ -92,9 +92,24 @@ class BrowseViewController: UICollectionViewController
     }
     #endif
 
+    private var measuredCollectionWidth: CGFloat = 0
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let width = collectionView.bounds.width
+        guard abs(width - measuredCollectionWidth) > 0.5 else { return }
+        measuredCollectionWidth = width
+        cachedItemSizes.removeAll()
+        collectionView.collectionViewLayout.invalidateLayout()
+    }
+
     override func viewDidLoad()
     {
         super.viewDidLoad()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: BrowseViewController, _: UITraitCollection) in
+            controller.cachedItemSizes.removeAll()
+            controller.collectionView.collectionViewLayout.invalidateLayout()
+        }
         
         self.collectionView.backgroundColor = .altBackground
         self.collectionView.alwaysBounceVertical = true

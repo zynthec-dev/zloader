@@ -78,12 +78,12 @@ struct ProfileRowItemView: View {
             if let cert = matchingCert {
                 HStack(spacing: 4) {
                     Image(systemName: "key.fill")
-                        .font(.system(size: 9))
+                        .font(.system(.caption2))
                         .foregroundColor(.secondary)
                     Text("Cert: \(cert.name)")
                         .font(.footnote)
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

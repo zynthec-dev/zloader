@@ -20,19 +20,23 @@ final class SplashViewModel: ObservableObject {
 struct SplashView: View {
     @ObservedObject var viewModel: SplashViewModel
     var body: some View {
-        VStack(spacing: 16) {
-            Image("AppBrand")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 96, height: 96)
-                .accessibilityHidden(true)
-            Text("zLoader").font(.title.bold())
-            ProgressView(viewModel.status.isEmpty ? String(localized: "Starting…") : viewModel.status)
-                .font(.body)
-                .accessibilityIdentifier("splash-progress")
+        GeometryReader { geometry in
+            ScrollView {
+                VStack(spacing: 16) {
+                    Image("AppBrand")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 96, height: 96)
+                        .accessibilityHidden(true)
+                    Text("zLoader").font(.title.bold())
+                    ProgressView(viewModel.status.isEmpty ? String(localized: "Starting…") : viewModel.status)
+                        .font(.body)
+                        .accessibilityIdentifier("splash-progress")
+                }
+                .padding()
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height)
+            }
         }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemBackground))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("splash-screen")

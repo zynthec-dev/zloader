@@ -34,21 +34,27 @@ final class LANIPAServer: @unchecked Sendable {
         }
         return nil
     }
-    func start(ipa: URL, ip: String, name: String, bundleID: String, version: String, authority: LANCertificate.Authority) {
+    func start(ipa: URL, ip: String, name: String, bundleID: String, version: String, authority: LANCertificate.Authority?, localOnly: Bool = false) {
         queue.async { [self] in
             stopOnQueue()
             do {
                 self.ipa = ipa
                 size = (try FileManager.default.attributesOfItem(atPath: ipa.path)[.size] as? NSNumber)?.uint64Value ?? 0
                 guard size > 0 else { throw LANHTTP.Failure.badRequest }
-                identity = try LANCertificate.identity(authority: authority, ip: ip, name: name)
-                let tls = NWProtocolTLS.Options()
-                guard let identity, let local = sec_identity_create(identity.identity) else { throw LANCertificate.Failure.crypto }
-                sec_protocol_options_set_local_identity(tls.securityProtocolOptions, local)
-                sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
-                let parameters = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
+                let parameters: NWParameters
+                if let authority {
+                    identity = try LANCertificate.identity(authority: authority, ip: ip, name: name)
+                    let tls = NWProtocolTLS.Options()
+                    guard let identity, let local = sec_identity_create(identity.identity) else { throw LANCertificate.Failure.crypto }
+                    sec_protocol_options_set_local_identity(tls.securityProtocolOptions, local)
+                    sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
+                    parameters = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
+                } else {
+                    guard localOnly, ip == "127.0.0.1" else { throw LANHTTP.Failure.badRequest }
+                    parameters = .tcp
+                }
                 parameters.requiredLocalEndpoint = .hostPort(host: NWEndpoint.Host(ip), port: .any)
-                parameters.requiredInterfaceType = .wifi
+                parameters.requiredInterfaceType = localOnly ? .loopback : .wifi
                 parameters.allowLocalEndpointReuse = true
                 let listener = try NWListener(using: parameters)
                 self.listener = listener
@@ -57,11 +63,12 @@ final class LANIPAServer: @unchecked Sendable {
                     guard let self, let listener, self.listener === listener else { return }
                     switch state {
                     case .ready:
-                        guard let port = listener.port, let url = URL(string: "https://\(ip):\(port.rawValue)/\(token)/") else { return }
+                        guard let port = listener.port, let url = URL(string: "\(authority == nil ? "http" : "https")://\(ip):\(port.rawValue)/\(token)/") else { return }
                         do {
                             self.base = url
                             self.manifest = try LANHTTP.manifest(base: url, bundleID: bundleID, version: version, name: name)
-                            self.page = LANHTTP.page(base: url, name: name)
+                            let installation = authority == nil ? try LANHTTP.semiLocalInstallationURL(base: url, bundleID: bundleID, version: version, name: name) : LANHTTP.installationURL(base: url)
+                            self.page = LANHTTP.page(base: url, name: name, systemURL: installation)
                             self.changed(Status(url: url))
                         } catch { self.fail(error) }
                     case .failed(let error): self.fail(error)

@@ -85,7 +85,7 @@ final class AppViewController: UIViewController
         ipaConfiguration.image = UIImage(systemName: "arrow.down")
         ipaConfiguration.cornerStyle = .capsule
         navigationBarIPAButton.configuration = ipaConfiguration
-        navigationBarIPAButton.accessibilityLabel = NSLocalizedString("Download IPA to Files", comment: "")
+        navigationBarIPAButton.accessibilityLabel = NSLocalizedString("Download to Library", comment: "")
         navigationBarIPAButton.widthAnchor.constraint(equalToConstant: 44).isActive = true
         navigationBarIPAButton.heightAnchor.constraint(equalToConstant: 44).isActive = true
         navigationBarIPAButton.addTarget(self, action: #selector(exportSourceIPA), for: .primaryActionTriggered)

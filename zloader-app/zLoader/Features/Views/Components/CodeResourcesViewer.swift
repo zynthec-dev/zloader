@@ -99,7 +99,7 @@ struct CodeResourcesViewer: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     HStack {
                                         Text(rule.pattern)
-                                            .font(.system(size: 13, design: .monospaced))
+                                            .font(.system(.footnote, design: .monospaced))
                                             .foregroundColor(.primary)
                                         Spacer()
                                         if rule.isOmitted {
@@ -143,14 +143,14 @@ struct CodeResourcesViewer: View {
                                 }) {
                                     HStack(spacing: 10) {
                                         Image(systemName: fileIcon(for: entry.path))
-                                            .font(.system(size: 16))
+                                            .font(.system(.callout))
                                             .foregroundColor(.secondary)
                                             .frame(width: 20)
 
                                         VStack(alignment: .leading, spacing: 2) {
                                             HStack {
                                                 Text(entry.path)
-                                                    .font(.system(size: 13, design: .monospaced))
+                                                    .font(.system(.footnote, design: .monospaced))
                                                     .foregroundColor(.primary)
                                                 Spacer()
                                                 if entry.isOptional {
@@ -165,15 +165,15 @@ struct CodeResourcesViewer: View {
                                             }
                                             if let h2 = entry.hash2Hex {
                                                 Text("SHA-256: \(h2)")
-                                                    .font(.system(size: 10, design: .monospaced))
+                                                    .font(.system(.caption2, design: .monospaced))
                                                     .foregroundColor(.secondary)
-                                                    .lineLimit(1)
+                                                    .fixedSize(horizontal: false, vertical: true)
                                                     .truncationMode(.middle)
                                             } else if let h1 = entry.hashHex {
                                                 Text("SHA-1: \(h1)")
-                                                    .font(.system(size: 10, design: .monospaced))
+                                                    .font(.system(.caption2, design: .monospaced))
                                                     .foregroundColor(.secondary)
-                                                    .lineLimit(1)
+                                                    .fixedSize(horizontal: false, vertical: true)
                                                     .truncationMode(.middle)
                                             }
                                         }

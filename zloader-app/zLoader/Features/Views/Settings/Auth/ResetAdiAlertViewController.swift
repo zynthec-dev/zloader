@@ -42,7 +42,8 @@ class ResetAdiAlertViewController: UIViewController {
         
         let headersLabel = UILabel()
         headersLabel.text = NSLocalizedString("Keep header customizations", comment: "")
-        headersLabel.font = .systemFont(ofSize: 14)
+        headersLabel.font = .preferredFont(forTextStyle: .subheadline)
+        headersLabel.adjustsFontForContentSizeCategory = true
         headersLabel.isUserInteractionEnabled = true
         let headersTap = UITapGestureRecognizer(target: self, action: #selector(toggleHeadersCheckbox))
         headersLabel.addGestureRecognizer(headersTap)
@@ -61,7 +62,7 @@ class ResetAdiAlertViewController: UIViewController {
             headersStack.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
         
-        self.preferredContentSize = CGSize(width: 270, height: 32)
+        self.useAdaptiveAlertContent(preferredWidth: 270)
     }
     
     @objc func toggleHeadersCheckbox() {

@@ -20,6 +20,8 @@ struct CacheItem: Identifiable, Equatable, @unchecked Sendable {
     let url: URL
     let isDirectory: Bool
     let image: UIImage?
+    var addedDate: Date = .distantPast
+    var isSigned: Bool = false
 }
 
 @MainActor
@@ -80,7 +82,9 @@ class CacheViewModel: ObservableObject {
         let dbAppsByFingerprint = databaseApps
         let worker = Task.detached(priority: .userInitiated) { () -> Snapshot? in
             let internalAppURLs = includeInternalApps ? CacheManager.shared.fetchInternalApps() : []
-            let resignedAppURLs = includeInternalApps ? [] : CacheManager.shared.fetchResignedApps()
+            let signedURLs = includeInternalApps ? [] : CacheManager.shared.fetchResignedApps()
+            let resignedAppURLs = signedURLs + (includeInternalApps ? [] : DownloadedIPAStore.files())
+            let signedPaths = Set(signedURLs.map(\.path))
             let formatter = ByteCountFormatter()
             formatter.allowedUnits = [.useAll]
             formatter.countStyle = .file
@@ -146,14 +150,16 @@ class CacheViewModel: ObservableObject {
                 }
                 
                 let item = CacheItem(
-                    id: filename,
+                    id: url.path,
                     name: displayName,
                     bundleIdentifier: metadata?.bundleID,
                     sizeString: sizeStr,
                     sizeInBytes: size,
                     url: url,
                     isDirectory: url.hasDirectoryPath,
-                    image: iconImage
+                    image: iconImage,
+                    addedDate: (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast,
+                    isSigned: signedPaths.contains(url.path)
                 )
                 resignedItems.append(item)
             }

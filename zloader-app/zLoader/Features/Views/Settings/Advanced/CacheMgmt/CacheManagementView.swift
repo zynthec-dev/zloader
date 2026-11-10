@@ -1,217 +1,51 @@
-//
-//  CacheManagementView.swift
-//  ZLoader
-//
-//  Created by Magesh K on 2026-06-29.
-//  Copyright © 2026 SideStore. All rights reserved.
-//
-
+// Native refresh-cache management; IPA files live in IPALibraryView.
 import SwiftUI
 
 struct CacheManagementView: View {
-    var signedIPAsOnly: Bool = false
-    var onInstall: ((URL) -> Void)? = nil
-    @State private var detailsItem: CacheItem?
     @StateObject private var viewModel = CacheViewModel()
-    
+
     var body: some View {
-        ZStack {
-            if viewModel.isLoading && viewModel.internalApps.isEmpty && viewModel.resignedApps.isEmpty {
-                ProgressView("Loading Cache...")
-                    .scaleEffect(1.1)
-            } else {
-                List {
-                    if !signedIPAsOnly {
-                    Section(header: Text("Refresh Cache"), footer: Text("Cached unzipped app bundles stored in zLoader's private container. These are used during automatic background refreshes and resigns.")) {
-                        if viewModel.internalApps.isEmpty {
-                            Text("No cached internal apps.")
-                                .foregroundColor(.secondary)
-                                .italic()
-                                .padding(.vertical, 4)
-                        } else {
-                            ForEach(viewModel.internalApps) { item in
-                                CacheItemRow(item: item, onDelete: {
-                                    viewModel.itemToDelete = item
-                                })
-                            }
-                            .onDelete { indexSet in
-                                if let index = indexSet.first {
-                                    viewModel.itemToDelete = viewModel.internalApps[index]
-                                }
-                            }
-                        }
-                    }.zLoaderSettingsRows()
-                    
-                    } else {
-                    Section(header: Text("Signed IPAs"), footer: Text("Saved signed IPA files. Tap a file to share it or save it to Files.")) {
-                        if viewModel.resignedApps.isEmpty {
-                            Text("No signed IPAs saved yet.")
-                                .foregroundColor(.secondary)
-                                .italic()
-                                .padding(.vertical, 4)
-                        } else {
-                            ForEach(viewModel.resignedApps) { item in
-                                CacheItemRow(item: item, tapToExport: true, onDetails: { detailsItem = item }, onInstall: onInstall.map { install in { install(item.url) } }, onExport: {
-                                    viewModel.activeExportURL = item.url
-                                }, onDelete: {
-                                    viewModel.deleteItem(item)
-                                })
-                            }
-                            .onDelete { indexSet in
-                                if let index = indexSet.first {
-                                    viewModel.deleteItem(viewModel.resignedApps[index])
-                                }
-                            }
-                        }
-                    }
-                    .zLoaderSettingsRows()
-                    }
-                }
-                #if !os(tvOS)
-
-                .scrollContentBackground(.hidden)
-                .background(Color(uiColor: .settingsBackground))
-                #else
-
-                #endif
+        List {
+            if viewModel.internalApps.isEmpty && !viewModel.isLoading {
+                Text("No cached internal apps.").foregroundStyle(.secondary)
             }
-            
-            if viewModel.isLoading && !(viewModel.internalApps.isEmpty && viewModel.resignedApps.isEmpty) {
-                Color.black.opacity(0.3)
-                    .edgesIgnoringSafeArea(.all)
-                
-                ProgressView()
-                    .padding()
-                    #if !os(tvOS)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color(.systemBackground)))
-                    #else
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.8)))
-                    #endif
-                    .shadow(radius: 10)
+            ForEach(viewModel.internalApps) { item in
+                HStack {
+                    if let image = item.image {
+                        Image(uiImage: image).resizable().scaledToFit().frame(width: 44, height: 44)
+                    } else { Image(systemName: "shippingbox").foregroundStyle(.secondary) }
+                    VStack(alignment: .leading) {
+                        Text(verbatim: item.name)
+                        if let id = item.bundleIdentifier { Text(verbatim: id).font(.caption).foregroundStyle(.secondary) }
+                    }
+                    Spacer()
+                    Text(verbatim: item.sizeString).foregroundStyle(.secondary)
+                }
+                .contextMenu {
+                    SwiftUI.Button(role: .destructive) { viewModel.itemToDelete = item } label: { Label("Delete Cache", systemImage: "trash") }
+                }
+            }
+            .onDelete { indices in
+                if let first = indices.first { viewModel.itemToDelete = viewModel.internalApps[first] }
             }
         }
-        .navigationTitle(signedIPAsOnly
-                         ? NSLocalizedString("IPA Library", comment: "Signed IPA file library")
-                         : NSLocalizedString("Refresh Cache", comment: ""))
+        .overlay { if viewModel.isLoading { ProgressView() } }
+        .navigationTitle("Refresh Cache")
         .zLoaderSettingsPage()
-        .refreshable { await viewModel.loadCacheItems(includeInternalApps: !signedIPAsOnly) }
-        .task { await viewModel.loadCacheItems(includeInternalApps: !signedIPAsOnly) }
+        .refreshable { await viewModel.loadCacheItems() }
+        .task { await viewModel.loadCacheItems() }
         .onDisappear { viewModel.cancelLoading() }
-        .alert(isPresented: $viewModel.showErrorAlert) {
-            Alert(
-                title: Text("Error"),
-                message: Text(viewModel.errorMessage ?? "An unknown error occurred."),
-                dismissButton: .default(Text("OK"))
-            )
-        }
-        .alert(isPresented: $viewModel.showDeleteAlert) {
-            let appName = viewModel.itemToDelete?.name ?? "this app"
-            return Alert(
-                title: Text("Delete Cached App?"),
-                message: Text("If deleted, zLoader will require the original IPA file during reinstall, backup, resign, or refresh procedures. Are you sure you want to delete the cached app bundle for “\(appName)” ?"),
-                primaryButton: .destructive(Text("Delete")) {
-                    if let item = viewModel.itemToDelete {
-                        viewModel.deleteItem(item)
-                    }
-                },
-                secondaryButton: .cancel {
-                    viewModel.itemToDelete = nil
-                }
-            )
-        }
-        .sheet(item: $detailsItem) { item in
-            NavigationStack {
-                SignedIPADetailView(url: item.url)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { SwiftUI.Button("Done") { detailsItem = nil } } }
+        .alert("Error", isPresented: $viewModel.showErrorAlert) {
+            SwiftUI.Button("OK", role: .cancel) {}
+        } message: { Text(verbatim: viewModel.errorMessage ?? "") }
+        .alert("Delete Cached App?", isPresented: $viewModel.showDeleteAlert) {
+            SwiftUI.Button("Delete", role: .destructive) {
+                if let item = viewModel.itemToDelete { viewModel.deleteItem(item) }
             }
+            SwiftUI.Button("Cancel", role: .cancel) { viewModel.itemToDelete = nil }
+        } message: {
+            Text("The original IPA may be needed for the next refresh.")
         }
-        .sheet(isPresented: Binding<Bool>(
-            get: { viewModel.activeExportURL != nil },
-            set: { if !$0 { viewModel.activeExportURL = nil } }
-        )) {
-            if let url = viewModel.activeExportURL {
-                ActivityViewController(activityItems: [url])
-            }
-        }
-    }
-}
-
-struct CacheItemRow: View {
-    let item: CacheItem
-    var tapToExport: Bool = false
-    var onDetails: (() -> Void)? = nil
-    var onInstall: (() -> Void)? = nil
-    var onExport: (() -> Void)? = nil
-    let onDelete: () -> Void
-    
-    var body: some View {
-        Group {
-            if let onExport, tapToExport {
-                SwiftUI.Button(action: onExport) { rowContent }
-                    .buttonStyle(.plain)
-            } else { rowContent }
-        }
-        .contextMenu {
-            if let onDetails { SwiftUI.Button(action: onDetails) { Label("Details", systemImage: "info.circle") } }
-            if let onInstall { SwiftUI.Button(action: onInstall) { Label("Install IPA", systemImage: "square.and.arrow.down") } }
-            if let onExport { SwiftUI.Button(action: onExport) { Label("Share IPA", systemImage: "square.and.arrow.up") } }
-            SwiftUI.Button(role: .destructive, action: onDelete) {
-                Label(tapToExport ? NSLocalizedString("Delete IPA", comment: "") : NSLocalizedString("Delete Cache", comment: ""), systemImage: "trash")
-            }
-        }
-    }
-
-    private var rowContent: some View {
-        HStack(spacing: 12) {
-            if let image = item.image {
-                Image(uiImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 40, height: 40)
-                    .cornerRadius(8)
-            } else {
-                Image(systemName: "square.dashed")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 40, height: 40)
-                    .foregroundColor(.secondary)
-                    .padding(4)
-                    #if !os(tvOS)
-                    .background(Color(.systemGray6))
-                    #else
-                    .background(Color.gray.opacity(0.2))
-                    #endif
-                    .cornerRadius(8)
-            }
-            
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.name)
-                    .font(.body)
-                    .fontWeight(.semibold)
-                    .lineLimit(1)
-                
-                if tapToExport {
-                    Text("Signed").font(.caption2).foregroundStyle(Color.accentColor)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Color.accentColor.opacity(0.12), in: Capsule())
-                }
-                if let bundleID = item.bundleIdentifier {
-                    Text(bundleID)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                }
-            }
-            
-            Spacer()
-            
-            Text(item.sizeString)
-                .font(.body)
-                .foregroundColor(.secondary)
-        }
-        .padding(.vertical, 4)
-        .contentShape(Rectangle())
-
     }
 }
 

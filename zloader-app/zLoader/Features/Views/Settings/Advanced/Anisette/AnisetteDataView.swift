@@ -469,7 +469,7 @@ struct AnisetteDataView: View {
                                 HStack {
                                     Spacer()
                                     SettingsEntryLabel(title: "Save Raw JSON", systemImage: "square.and.arrow.down.fill")
-                                        .font(.system(size: 16, weight: .bold))
+                                        .font(.system(.callout, weight: .bold))
                                         .foregroundColor(Color(uiColor: UIColor.altPrimary.contrastingText))
                                     Spacer()
                                 }
@@ -536,7 +536,7 @@ struct AnisetteDataView: View {
                                                 .foregroundColor(.primary)
                                             Spacer()
                                         }
-                                        .frame(height: 44)
+                                        .frame(minHeight: 44)
                                         .background(Color.white.opacity(0.12))
                                         .cornerRadius(10)
                                     }
@@ -546,7 +546,7 @@ struct AnisetteDataView: View {
                             } label: {
                                 HStack {
                                     SettingsEntryLabel(title: "Remote Server Sync", systemImage: "network")
-                                        .font(.system(size: 16, weight: .bold))
+                                        .font(.system(.callout, weight: .bold))
                                         .foregroundColor(.primary)
                                     Spacer()
                                     SwiftUI.Button {
@@ -601,11 +601,11 @@ struct AnisetteDataView: View {
                         } label: {
                             HStack {
                                 SettingsEntryLabel(title: "Import Config JSON", systemImage: "square.and.arrow.down")
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(.system(.callout, weight: .bold))
                                     .foregroundColor(.primary)
                                 Spacer()
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(.system(.subheadline, weight: .semibold))
                                     .foregroundColor(Color.primary.opacity(0.4))
                             }
                             .padding(.horizontal, 16)
@@ -623,11 +623,11 @@ struct AnisetteDataView: View {
                         } label: {
                             HStack {
                                 SettingsEntryLabel(title: "Export Config JSON", systemImage: "square.and.arrow.up")
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(.system(.callout, weight: .bold))
                                     .foregroundColor(.primary)
                                 Spacer()
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(.system(.subheadline, weight: .semibold))
                                     .foregroundColor(Color.primary.opacity(0.4))
                             }
                             .padding(.horizontal, 16)
@@ -641,7 +641,7 @@ struct AnisetteDataView: View {
                         } label: {
                             HStack {
                                 SettingsEntryLabel(title: "Reset to Defaults", systemImage: "arrow.circlepath")
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(.system(.callout, weight: .bold))
                                     .foregroundColor(.red)
                                 Spacer()
                             }
@@ -713,7 +713,7 @@ struct AnisetteDataView: View {
     
     private func sectionHeader(_ title: String) -> some View {
         Text(LocalizedStringKey(title))
-            .font(.system(size: 13, weight: .semibold))
+            .font(.system(.footnote, weight: .semibold))
             .foregroundColor(Color.secondary)
             .padding(.horizontal, 16)
     }
@@ -748,7 +748,7 @@ struct AnisetteDataView: View {
                     .cornerRadius(8)
                 #else
                 TextField(placeholder, text: text)
-                    .font(.system(size: 13, design: .monospaced))
+                    .font(.system(.footnote, design: .monospaced))
                     .foregroundColor(.primary)
                     .padding(8)
                     .background(Color(uiColor: .settingsField))
@@ -756,7 +756,7 @@ struct AnisetteDataView: View {
                 #endif
             } else {
                 TextField(placeholder, text: text)
-                    .font(.system(size: 13, design: .monospaced))
+                    .font(.system(.footnote, design: .monospaced))
                     .foregroundColor(.primary)
                     .autocapitalization(autocapitalization)
                     .disableAutocorrection(true)

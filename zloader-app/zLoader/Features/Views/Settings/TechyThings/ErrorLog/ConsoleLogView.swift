@@ -223,6 +223,7 @@ public struct ConsoleLogView: View {
     @State private var showShareSheet: Bool = false
     @State private var showFileImporter: Bool = false
     @State private var fontSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .body) private var textScale = 1.0
     @State private var visibleIndices: Set<Int> = []
     @State private var showCopiedBanner: Bool = false
     #if os(tvOS)
@@ -244,9 +245,9 @@ public struct ConsoleLogView: View {
            // Custom Header Bar (similar to QuickLook's preview screen)
            HStack(spacing: 12) {
                Text(viewModel.activeHeaderTitle)
-                   .font(.system(size: 22, weight: .semibold))
+                   .font(.system(.title2, weight: .semibold))
                    .foregroundColor(.primary)
-                   .lineLimit(1)
+                   .fixedSize(horizontal: false, vertical: true)
                Spacer()
                
                if(!searchBarState){
@@ -280,7 +281,7 @@ public struct ConsoleLogView: View {
                 }) {
                     Image(systemName: showTimestamp ? "clock.fill" : "clock")
 .foregroundColor(.accentColor)
-                        .font(.system(size: 19))
+                        .font(.system(.headline))
                 }
 
                 SwiftUI.Button(action: {
@@ -294,7 +295,7 @@ public struct ConsoleLogView: View {
                 }) {
                     Image(systemName: "square.and.arrow.up")
 .foregroundColor(.accentColor)
-                        .font(.system(size: 19))
+                        .font(.system(.headline))
                 }
                 
                 #if !os(tvOS)
@@ -444,7 +445,7 @@ public struct ConsoleLogView: View {
                             let line = viewModel.logLines[index]
                             let displayLine = showTimestamp ? line : stripTimestamp(from: line)
                              Text(displayLine)
-                                 .font(.system(size: fontSize, design: .monospaced))
+                                 .font(.system(size: fontSize * textScale, design: .monospaced))
                                  .foregroundColor(.primary)
                                  #if !os(tvOS)
                                  .textSelection(.enabled)

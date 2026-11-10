@@ -6,7 +6,7 @@ Maintained by [zynthec-dev](https://github.com/zynthec-dev) in
 This is an independently maintained SideStore fork with its own development and releases.
 It is not endorsed by the SideStore team; the corresponding source is available in this repository.
 
-zLoader installs and refreshes apps on-device using an external local VPN tunnel.
+zLoader installs and refreshes apps through its paired-device transport using an external local VPN tunnel. Signed IPAs can also request native iOS installation through a loopback IPA server and the zLoader HTTPS manifest service, without that transport.
 Onboarding and Connection Settings can export a WireGuard configuration matching
 EMProxy 0.9.3. Import it into the external WireGuard app and enable it before device
 operations. zLoader runs the loopback peer at 127.0.0.1:51820 while its process is
@@ -82,6 +82,7 @@ sh zLoader/scripts/test-certificate-revocation.sh
 sh zLoader/scripts/test-portal-profile-resolver.sh
 sh zLoader/scripts/test-account-certificate-policy.sh
 sh zLoader/scripts/test-source-ipa-file.sh
+sh zLoader/scripts/test-downloaded-ipa-store.sh
 sh zLoader/scripts/test-ipa-archive-metadata.sh
 sh zLoader/scripts/test-safe-archives.sh
 sh zLoader/scripts/test-portal-app-id.sh

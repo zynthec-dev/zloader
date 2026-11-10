@@ -66,14 +66,17 @@ class FeaturedViewController: UICollectionViewController
     {
         super.viewDidLoad()
         
-        self.title = NSLocalizedString("Browse", comment: "")
-        let library = UIBarButtonItem(image: UIImage(systemName: "books.vertical"), style: .plain, target: self, action: #selector(openIPALibrary))
-        library.accessibilityLabel = NSLocalizedString("IPA Library", comment: "")
+        self.title = NSLocalizedString("Home", comment: "")
+        let library = UIBarButtonItem(title: NSLocalizedString("Library", comment: ""), style: .plain, target: self, action: #selector(openIPALibrary))
+        library.accessibilityLabel = NSLocalizedString("Library", comment: "")
         library.accessibilityIdentifier = "discover-ipa-library"
         navigationItem.rightBarButtonItem = library
         
         let layout = Self.makeLayout()
         self.collectionView.collectionViewLayout = layout
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: FeaturedViewController, _: UITraitCollection) in
+            controller.collectionView.collectionViewLayout.invalidateLayout()
+        }
         
         self.dataSource.proxy = self
         self.collectionView.dataSource = self.dataSource
@@ -110,12 +113,12 @@ class FeaturedViewController: UICollectionViewController
     }
     
     @objc private func openIPALibrary() {
-        let library = CacheManagementView(signedIPAsOnly: true, onInstall: { [weak self] url in
+        let library = IPALibraryView(onInstall: { [weak self] url in
             self?.navigationController?.popToRootViewController(animated: false)
             NotificationCenter.default.post(name: AppDelegate.importAppDeepLinkNotification, object: nil,
                 userInfo: [AppDelegate.importAppDeepLinkURLKey: url])
         })
-        navigationController?.pushViewController(ZLoaderHostingController(rootView: library), animated: true)
+        navigationController?.pushSigningView(library)
     }
 
     override func viewDidAppear(_ animated: Bool) 
@@ -139,16 +142,18 @@ private extension FeaturedViewController
             
             let spacing = 10.0
             let interSectionSpacing = 30.0
+            let accessibility = layoutEnvironment.traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+            let compact = accessibility || layoutEnvironment.container.effectiveContentSize.width < 350
             let titleSize = NSCollectionLayoutSize(widthDimension: .estimated(100), heightDimension: .estimated(30))
             
             switch section
             {
             case .recentlyUpdated:
-                let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(AppBannerView.standardHeight))
+                let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .estimated(AppBannerView.standardHeight))
                 let item = NSCollectionLayoutItem(layoutSize: itemSize)
                 
-                let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(AppBannerView.standardHeight * 2 + spacing))
-                let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item, item]) // 2 items per group
+                let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .estimated(AppBannerView.standardHeight * 2 + spacing))
+                let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: compact ? [item] : [item, item]) // Native text can grow within each group.
                 group.interItemSpacing = .fixed(spacing)
                 
                 let layoutSection = NSCollectionLayoutSection(group: group)
@@ -161,13 +166,13 @@ private extension FeaturedViewController
                 return layoutSection
                 
             case .categories:
-                let itemWidth = (layoutEnvironment.container.effectiveContentSize.width - spacing) / 2
-                let itemHeight = 90.0
-                let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(itemWidth), heightDimension: .absolute(itemHeight))
+                let itemWidth = compact ? layoutEnvironment.container.effectiveContentSize.width : (layoutEnvironment.container.effectiveContentSize.width - spacing) / 2
+                let itemHeight = UIFontMetrics(forTextStyle: .body).scaledValue(for: 90, compatibleWith: layoutEnvironment.traitCollection)
+                let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(itemWidth), heightDimension: .estimated(itemHeight))
                 let item = NSCollectionLayoutItem(layoutSize: itemSize)
                 
-                let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(itemHeight))
-                let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, subitems: [item, item]) // 2 items per group
+                let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .estimated(itemHeight))
+                let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, subitems: compact ? [item] : [item, item]) // Native text can grow within each group.
                 group.interItemSpacing = .fixed(spacing)
                 
                 let layoutSection = NSCollectionLayoutSection(group: group)
@@ -203,11 +208,11 @@ private extension FeaturedViewController
                 let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
                 group.interItemSpacing = .fixed(spacing)
                 
-                let sourceHeaderSize = NSCollectionLayoutSize(widthDimension: .estimated(100), heightDimension: .absolute(30))
+                let sourceHeaderSize = NSCollectionLayoutSize(widthDimension: .estimated(100), heightDimension: .estimated(30))
                 let titleHeader = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: sourceHeaderSize, elementKind: ElementKind.sourceHeader.rawValue, alignment: .topLeading)
                 
-                let buttonSize = NSCollectionLayoutSize(widthDimension: .estimated(70), heightDimension: .absolute(30))
-                let buttonHeader = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: buttonSize, elementKind: ElementKind.button.rawValue, alignment: .topTrailing)
+                let buttonSize = NSCollectionLayoutSize(widthDimension: .estimated(70), heightDimension: .estimated(30))
+                let buttonHeader = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: buttonSize, elementKind: ElementKind.button.rawValue, alignment: compact ? .bottomTrailing : .topTrailing)
                 
                 let layoutSection = NSCollectionLayoutSection(group: group)
                 layoutSection.interGroupSpacing = spacing
@@ -559,7 +564,7 @@ extension FeaturedViewController
             
             var content = UIListContentConfiguration.header()
             content.text = storeApp.source?.name ?? NSLocalizedString("Unknown Source", comment: "")
-            content.textProperties.numberOfLines = 1
+            content.textProperties.numberOfLines = 0
             
             content.directionalLayoutMargins.leading = 0
             content.imageToTextPadding = 8

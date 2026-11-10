@@ -95,7 +95,7 @@ struct WirelessPairView: View {
                     .font(.system(size: 36, weight: .semibold))
                     .foregroundColor(.primary)
                 }
-                .frame(height: 220)
+                .frame(minHeight: 220)
                 .padding(.top, 20)
                 .padding(.bottom, 20)
                 
@@ -160,7 +160,7 @@ struct WirelessPairView: View {
                     .font(.body)
                     .foregroundColor(Color(uiColor: UIColor.altPrimary.contrastingText))
                     .frame(maxWidth: .infinity)
-                    .frame(height: 56)
+                    .padding(.vertical)
                     .background(viewModel.isAdvertising ? Color.red : Color.accentColor)
                     .clipShape(Capsule())
                     .shadow(color: (viewModel.isAdvertising ? Color.red : Color.accentColor).opacity(0.3), radius: 10, y: 5)
@@ -186,7 +186,7 @@ struct WirelessPairView: View {
                     viewModel.openClientDialog()
                 } label: {
                     Image(systemName: "bolt.horizontal.fill")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.system(.callout, weight: .medium))
                 }
                 .accessibilityLabel("Connect to Target Device")
             }
@@ -223,7 +223,7 @@ struct WirelessPairView: View {
                     WirelessPairPinDialog(pin: pin) {
                         viewModel.pinCode = nil
                     }
-                    .presentationDetents([.fraction(0.45), .medium])
+                    .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.hidden)
                     .interactiveDismissDisabled(true)
                 } else {
@@ -313,11 +313,11 @@ struct WirelessPairPinDialog: View {
                     ForEach(0..<chars.count, id: \.self) { index in
                         if index == 3 {
                             Text("-")
-                                .font(.system(size: 22, weight: .bold))
+                                .font(.system(.title2, weight: .bold))
                                 .foregroundColor(.secondary)
                         }
                         Text(String(chars[index]))
-                            .font(.system(size: 30, weight: .bold, design: .monospaced))
+                            .font(.system(.title, design: .monospaced, weight: .bold))
                             .frame(width: 40, height: 54)
                             #if !os(tvOS)
                             .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
@@ -337,7 +337,7 @@ struct WirelessPairPinDialog: View {
             
             SwiftUI.Button(action: onClose) {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 26, weight: .semibold))
+                    .font(.system(.title, weight: .semibold))
                     .foregroundColor(Color.secondary.opacity(0.8))
             }
             .padding([.top, .trailing], 16)
@@ -378,7 +378,7 @@ struct ConnectionDetailsCard: View {
                             Text(value)
                                 .font(.body)
                                 .fontWeight(.semibold)
-                                .lineLimit(1)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(.vertical, 12)
                         .padding(.horizontal, 16)

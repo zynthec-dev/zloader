@@ -9,6 +9,8 @@ final class Button: UIButton {
         style.image = currentImage
         style.buttonSize = .large
         configuration = style
+        titleLabel?.adjustsFontForContentSizeCategory = true
+        titleLabel?.numberOfLines = 0
         backgroundColor = .clear
     }
 }

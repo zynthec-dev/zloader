@@ -19,23 +19,29 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
     {
         self.textLabel = UILabel()
         self.textLabel.translatesAutoresizingMaskIntoConstraints = false
-        self.textLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
+        self.textLabel.font = UIFont.preferredFont(forTextStyle: .title2)
         self.textLabel.accessibilityTraits.insert(.header)
         
         self.button = PillButton(type: .system)
         self.button.translatesAutoresizingMaskIntoConstraints = false
-        self.button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+        self.button.titleLabel?.font = UIFont.preferredFont(forTextStyle: .body)
         
         super.init(frame: frame)
         
         self.addSubview(self.textLabel)
         self.addSubview(self.button)
+        self.textLabel.adjustsFontForContentSizeCategory = true
+        self.textLabel.numberOfLines = 0
+        self.button.titleLabel?.adjustsFontForContentSizeCategory = true
         
         NSLayoutConstraint.activate([self.textLabel.leadingAnchor.constraint(equalTo: self.layoutMarginsGuide.leadingAnchor),
-                                     self.textLabel.bottomAnchor.constraint(equalTo: self.bottomAnchor)])
+                                     self.textLabel.topAnchor.constraint(equalTo: self.topAnchor),
+                                     self.textLabel.trailingAnchor.constraint(lessThanOrEqualTo: self.layoutMarginsGuide.trailingAnchor)])
         
-        NSLayoutConstraint.activate([self.button.trailingAnchor.constraint(equalTo: self.layoutMarginsGuide.trailingAnchor),
-                                     self.button.firstBaselineAnchor.constraint(equalTo: self.textLabel.firstBaselineAnchor)])
+        NSLayoutConstraint.activate([self.button.leadingAnchor.constraint(greaterThanOrEqualTo: self.layoutMarginsGuide.leadingAnchor),
+                                     self.button.trailingAnchor.constraint(equalTo: self.layoutMarginsGuide.trailingAnchor),
+                                     self.button.topAnchor.constraint(equalTo: self.textLabel.bottomAnchor, constant: 4),
+                                     self.button.bottomAnchor.constraint(lessThanOrEqualTo: self.bottomAnchor)])
         
         self.pendingStack.axis = .vertical
         self.pendingStack.spacing = 10
@@ -68,9 +74,12 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
             let name = UILabel()
             name.font = .preferredFont(forTextStyle: .headline)
             name.text = installation.name
-            name.numberOfLines = 1
+            name.numberOfLines = 0
+            name.adjustsFontForContentSizeCategory = true
             let status = UILabel()
             status.font = .preferredFont(forTextStyle: .subheadline)
+            status.adjustsFontForContentSizeCategory = true
+            status.numberOfLines = 0
             status.textColor = .secondaryLabel
             status.text = NSLocalizedString("Installing", comment: "")
             let labels = UIStackView(arrangedSubviews: [name, status])
@@ -86,10 +95,11 @@ final class InstalledAppsCollectionHeaderView: UICollectionReusableView
             contents.translatesAutoresizingMaskIntoConstraints = false
             row.addSubview(contents)
             NSLayoutConstraint.activate([
-                row.heightAnchor.constraint(equalToConstant: 88),
+                row.heightAnchor.constraint(greaterThanOrEqualToConstant: 88),
                 contents.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 14),
                 contents.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -14),
-                contents.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+                contents.topAnchor.constraint(equalTo: row.topAnchor, constant: 14),
+                contents.bottomAnchor.constraint(equalTo: row.bottomAnchor, constant: -14),
                 icon.widthAnchor.constraint(equalToConstant: 52),
                 icon.heightAnchor.constraint(equalToConstant: 52),
                 progress.widthAnchor.constraint(equalToConstant: 60),

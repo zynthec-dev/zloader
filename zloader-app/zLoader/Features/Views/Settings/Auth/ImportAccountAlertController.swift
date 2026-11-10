@@ -25,7 +25,8 @@ class ImportAccountAlertViewController: UIViewController {
         #endif
         passwordTextField.layer.cornerRadius = 14
         passwordTextField.layer.masksToBounds = true
-        passwordTextField.font = .systemFont(ofSize: 16)
+        passwordTextField.font = .preferredFont(forTextStyle: .body)
+        passwordTextField.adjustsFontForContentSizeCategory = true
         passwordTextField.autocapitalizationType = .none
         passwordTextField.autocorrectionType = .no
 

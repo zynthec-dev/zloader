@@ -112,9 +112,9 @@ class PillButton: UIButton
             {
                 // Reset insets for custom style.
                 let size = self.fontSize ?? self.storyboardFontSize ?? 14
-                let font = UIFont.boldSystemFont(ofSize: size)
+                let font = UIFontMetrics(forTextStyle: .body).scaledFont(for: UIFont.boldSystemFont(ofSize: size))
                 var config = self.configuration ?? UIButton.Configuration.plain()
-                config.titleLineBreakMode = .byClipping
+                config.titleLineBreakMode = .byWordWrapping
                 config.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
                 config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { [weak self] incoming in
                     var outgoing = incoming
@@ -132,7 +132,11 @@ class PillButton: UIButton
     }
 
     override var intrinsicContentSize: CGSize {
-        if self.progress != nil { return CGSize(width: Self.minimumSize.width, height: 52) }
+        if self.progress != nil {
+            let font = UIFontMetrics(forTextStyle: .caption2).scaledFont(for: .monospacedDigitSystemFont(ofSize: 11, weight: .regular))
+            let side = max(52, max(font.lineHeight, ("100%" as NSString).size(withAttributes: [.font: font]).width) + 16)
+            return CGSize(width: max(Self.minimumSize.width, side), height: side)
+        }
         var size = super.intrinsicContentSize
         switch self.style {
         case .pill:
@@ -229,7 +233,12 @@ class PillButton: UIButton
         }.map { ($0, $0.constant) }
         self.layer.addSublayer(self.progressTrack)
         self.layer.addSublayer(self.progressRing)
-        self.percentageLabel.font = UIFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+        self.percentageLabel.font = UIFontMetrics(forTextStyle: .caption2).scaledFont(for: .monospacedDigitSystemFont(ofSize: 11, weight: .regular))
+        self.percentageLabel.adjustsFontForContentSizeCategory = true
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (button: PillButton, _: UITraitCollection) in
+            button.update()
+            button.invalidateIntrinsicContentSize()
+        }
         self.percentageLabel.textColor = .secondaryLabel
         self.percentageLabel.textAlignment = .center
         self.percentageLabel.isUserInteractionEnabled = false
@@ -409,11 +418,12 @@ private extension PillButton
         
         // Update font after init because the original titleLabel is replaced.
         let size = self.fontSize ?? self.storyboardFontSize ?? 14
-        let font = UIFont.boldSystemFont(ofSize: size)
+        let font = UIFontMetrics(forTextStyle: .body).scaledFont(for: UIFont.boldSystemFont(ofSize: size))
         self.titleLabel?.font = font
         self.titleLabel?.adjustsFontSizeToFitWidth = false
-        self.titleLabel?.numberOfLines = 1
-        self.titleLabel?.lineBreakMode = .byClipping
+        self.titleLabel?.numberOfLines = 0
+        self.titleLabel?.adjustsFontForContentSizeCategory = true
+        self.titleLabel?.lineBreakMode = .byWordWrapping
         
         switch self.style
         {
@@ -430,7 +440,7 @@ private extension PillButton
                 config = UIButton.Configuration.plain()
             }
             config.cornerStyle = .capsule
-            config.titleLineBreakMode = .byClipping
+            config.titleLineBreakMode = .byWordWrapping
             config.contentInsets = NSDirectionalEdgeInsets(
                 top: Self.contentInsets.top,
                 leading: Self.contentInsets.leading,

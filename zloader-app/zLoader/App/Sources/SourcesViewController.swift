@@ -283,7 +283,7 @@ private extension SourcesViewController
                             
             let text = String(format: NSLocalizedString("Last Updated: %@", comment: ""), dateText)
             cell.bannerView.subtitleLabel.text = text
-            cell.bannerView.subtitleLabel.numberOfLines = 1
+            cell.bannerView.subtitleLabel.numberOfLines = 0
             
             let attributedOutput = AttributedString(localized: "^[\(numberOfApps) app](inflect: true)")
             let numberOfAppsText = String(attributedOutput.characters)

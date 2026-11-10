@@ -112,7 +112,7 @@ class AppDetailCollectionViewController: UICollectionViewController
             var configuration = UIListContentConfiguration.header()
             
             // Match parent table view section headers.
-            configuration.textProperties.font = UIFont.systemFont(ofSize: 22, weight: .bold) // .boldSystemFont(ofSize:) returns *semi-bold* color smh.
+            configuration.textProperties.font = UIFont.preferredFont(forTextStyle: .title2) // .boldSystemFont(ofSize:) returns *semi-bold* color smh.
             configuration.textProperties.color = .label
             
             switch Section(rawValue: indexPath.section)!

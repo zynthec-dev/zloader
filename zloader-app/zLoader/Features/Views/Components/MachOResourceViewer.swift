@@ -110,7 +110,7 @@ struct MachOResourceViewer: View {
                                     .foregroundColor(.secondary)
                                     .padding(.top, 2)
                                 Text(lib)
-                                    .font(.system(size: 12, design: .monospaced))
+                                    .font(.system(.caption, design: .monospaced))
                                     .foregroundColor(.primary)
                             }
                             .padding(.vertical, 2)
@@ -124,11 +124,11 @@ struct MachOResourceViewer: View {
                         ForEach(segs, id: \.name) { seg in
                             HStack {
                                 Text(seg.name)
-                                    .font(.system(size: 13, design: .monospaced))
+                                    .font(.system(.footnote, design: .monospaced))
                                     .fontWeight(.medium)
                                 Spacer()
                                 Text("offset: \(String(format: "0x%llX", seg.offset))  size: \(ByteCountFormatter.string(fromByteCount: Int64(seg.size), countStyle: .file))")
-                                    .font(.system(size: 11, design: .monospaced))
+                                    .font(.system(.caption2, design: .monospaced))
                                     .foregroundColor(.secondary)
                             }
                         }

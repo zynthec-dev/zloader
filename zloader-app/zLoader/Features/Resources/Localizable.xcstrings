@@ -1,6 +1,356 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+  "Preparing Installation…": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Installation wird vorbereitet …"
+        }
+      }
+    }
+  },
+  "The installation manifest service is unavailable. Try again when online.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Der Installationsdienst ist nicht erreichbar. Prüfe die Internetverbindung und versuche es erneut."
+        }
+      }
+    }
+  },
+  "The IPA stays on this device. An internet connection is required to start the installation.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Die IPA bleibt auf diesem Gerät. Zum Starten der Installation wird eine Internetverbindung benötigt."
+        }
+      }
+    }
+  },
+  "Install HTTPS Certificate": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "HTTPS-Zertifikat installieren"
+        }
+      }
+    }
+  },
+  "Signed IPAs are saved in your library. Every embedded profile must authorize the receiving device.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Signierte IPAs werden in der Bibliothek gespeichert. Alle enthaltenen Profile müssen das Zielgerät freigeben."
+        }
+      }
+    }
+  },
+  "Install on Another Device": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Auf anderem Gerät installieren"
+        }
+      }
+    }
+  },
+  "iOS could not open the installation link.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "iOS konnte den Installationslink nicht öffnen."
+        }
+      }
+    }
+  },
+  "The local server runs on this device. Trust the HTTPS certificate on this device before installation. The IPA must already authorize this device.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Der lokale Server läuft auf diesem Gerät. Vertraue vor der Installation dem HTTPS-Zertifikat. Die IPA muss für dieses Gerät signiert sein."
+        }
+      }
+    }
+  },
+  "Library": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Bibliothek"
+        }
+      }
+    }
+  },
+  "Import IPA": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "IPA importieren"
+        }
+      }
+    }
+  },
+  "Download to Library": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "In Bibliothek laden"
+        }
+      }
+    }
+  },
+  "Saved to Library": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "In Bibliothek gespeichert"
+        }
+      }
+    }
+  },
+  "Wait for the current IPA download to finish.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Warte, bis der aktuelle IPA-Download abgeschlossen ist."
+        }
+      }
+    }
+  },
+  "Unsigned": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Unsigniert"
+        }
+      }
+    }
+  },
+  "Save to Files": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "In Dateien sichern"
+        }
+      }
+    }
+  },
+  "No IPAs": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Keine IPAs"
+        }
+      }
+    }
+  },
+  "No Matching IPAs": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Keine passenden IPAs"
+        }
+      }
+    }
+  },
+  "Choose an unsigned IPA from your library to install.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Wähle zum Installieren eine unsignierte IPA aus der Bibliothek."
+        }
+      }
+    }
+  },
+  "Import an IPA or download one from a source.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Importiere eine IPA oder lade sie aus einer Quelle."
+        }
+      }
+    }
+  },
+  "Search Library": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Bibliothek durchsuchen"
+        }
+      }
+    }
+  },
+  "Sort and Filter": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Sortieren und filtern"
+        }
+      }
+    }
+  },
+  "Filter": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Filtern"
+        }
+      }
+    }
+  },
+  "All IPAs": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Alle IPAs"
+        }
+      }
+    }
+  },
+  "Date Added (Newest First)": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Hinzugefügt (neueste zuerst)"
+        }
+      }
+    }
+  },
+  "Date Added (Oldest First)": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Hinzugefügt (älteste zuerst)"
+        }
+      }
+    }
+  },
+  "File Size": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Dateigröße"
+        }
+      }
+    }
+  },
+  "On This Device": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Auf dem Gerät"
+        }
+      }
+    }
+  },
+  "App Container": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "App-Container"
+        }
+      }
+    }
+  },
+  "Choose Installation": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Installation wählen"
+        }
+      }
+    }
+  },
+  "Checking App IDs…": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "App-IDs werden geprüft …"
+        }
+      }
+    }
+  },
+  "No free App IDs remain. You can still install this IPA in an App Container.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Keine freien App-IDs verfügbar. Du kannst diese IPA weiterhin als App-Container installieren."
+        }
+      }
+    }
+  },
+  "Install as a separate app with its own Home Screen icon. Requires a valid signing identity and matching profiles.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Als eigenständige App mit eigenem Homescreen-Symbol installieren. Benötigt eine gültige Signieridentität und passende Profile."
+        }
+      }
+    }
+  },
+  "Run inside zLoader with separate app data. Uses zLoader’s permissions and requires compatible signing or supported JIT.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Innerhalb von zLoader mit eigenen App-Daten starten. Nutzt zLoaders Berechtigungen und benötigt eine geeignete Signierung oder unterstütztes JIT."
+        }
+      }
+    }
+  },
+  "The original IPA may be needed for the next refresh.": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Für die nächste Aktualisierung kann die ursprüngliche IPA benötigt werden."
+        }
+      }
+    }
+  },
+    "Home" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startseite"
+          }
+        }
+      }
+    },
     "Show Tab Labels" : {
       "localizations" : {
         "de" : {
@@ -5538,18 +5888,25 @@
       }
     },
     "Choose from Files" : {
-
-    },
-    "Choose from Library" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus Bibliothek wählen"
-          }
-        }
+  "localizations": {
+    "de": {
+      "stringUnit": {
+        "state": "translated",
+        "value": "Aus Dateien wählen"
       }
-    },
+    }
+  }
+},
+    "Choose from Library" : {
+  "localizations": {
+    "de": {
+      "stringUnit": {
+        "state": "translated",
+        "value": "Aus Bibliothek wählen"
+      }
+    }
+  }
+},
     "Choose from Photos" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21196,7 +21553,7 @@
       }
     },
     "Sign IPA" : {
-
+      "localizations" : { "de" : { "stringUnit" : { "state" : "translated", "value" : "Signieren" } } }
     },
     "Sign Out" : {
       "extractionState" : "manual",

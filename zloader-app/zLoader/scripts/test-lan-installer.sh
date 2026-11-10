@@ -16,3 +16,5 @@ swiftc -module-cache-path .build/LANInstaller/ModuleCache \
     zLoader/Features/Core/LANInstaller/LANIPAServer.swift \
     zLoader/Tests/LANServerFixture.swift -o .build/LANInstaller/server-fixture
 python3 zLoader/scripts/test-lan-server.py
+
+ZLOADER_LOOPBACK_TEST=1 python3 zLoader/scripts/test-lan-server.py

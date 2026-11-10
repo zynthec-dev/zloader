@@ -333,7 +333,7 @@ private struct SelectionActionBarView: View {
             } label: {
                 Text(selectTitle)
                     .font(.caption.bold())
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             
             Spacer(minLength: 2)
@@ -345,7 +345,7 @@ private struct SelectionActionBarView: View {
             } label: {
                 Label(copyTitle, systemImage: "doc.on.doc")
                     .font(.caption.bold())
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .buttonStyle(ZLoaderGlassButtonStyle())
             .controlSize(.small)
@@ -364,7 +364,7 @@ private struct SelectionActionBarView: View {
             } label: {
                 Label(renameTitle, systemImage: "pencil")
                     .font(.caption.bold())
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .buttonStyle(ZLoaderGlassButtonStyle())
             .controlSize(.small)
@@ -378,7 +378,7 @@ private struct SelectionActionBarView: View {
             } label: {
                 Label(deleteTitle, systemImage: "trash")
                     .font(.caption.bold())
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .buttonStyle(ZLoaderGlassButtonStyle(prominent: true))
             .tint(.red)
@@ -659,7 +659,7 @@ private struct ItemRow: View {
                 } else {
                     Text(item.name)
                         .font(.body)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 
                 HStack(spacing: 6) {

@@ -55,7 +55,8 @@ class ExportAccountAlertViewController: UIViewController {
         #endif
         passwordTextField.layer.cornerRadius = 14
         passwordTextField.layer.masksToBounds = true
-        passwordTextField.font = .systemFont(ofSize: 16)
+        passwordTextField.font = .preferredFont(forTextStyle: .body)
+        passwordTextField.adjustsFontForContentSizeCategory = true
         passwordTextField.autocapitalizationType = .none
         passwordTextField.autocorrectionType = .no
         
@@ -77,7 +78,8 @@ class ExportAccountAlertViewController: UIViewController {
         
         let label = UILabel()
         label.text = NSLocalizedString("Include Account Password", comment: "")
-        label.font = .systemFont(ofSize: 15)
+        label.font = .preferredFont(forTextStyle: .subheadline)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .label
         label.isUserInteractionEnabled = true
         let tap = UITapGestureRecognizer(target: self, action: #selector(toggleIncludePassword))
@@ -104,7 +106,7 @@ class ExportAccountAlertViewController: UIViewController {
             mainStack.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -8)
         ])
         
-        self.preferredContentSize = CGSize(width: 270, height: 96)
+        self.useAdaptiveAlertContent(preferredWidth: 270)
     }
     
     @objc func toggleIncludePassword() {

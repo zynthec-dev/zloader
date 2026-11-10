@@ -6,9 +6,13 @@ private final class WirelessIPAInstallerModel: ObservableObject {
     @Published var selected: CacheItem?
     @Published var status = LANIPAServer.Status()
     @Published var preparing = false
+    @Published var requestingInstallation = false
     @Published var certificateURL: URL?
+    @Published var systemInstallationURL: URL?
     @Published var error: String?
     private var server: LANIPAServer?
+    private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    var hasInstallationLease: Bool { backgroundTask != .invalid }
     private var directory: URL?
     private var generation = UUID()
     private var authority: LANCertificate.Authority?
@@ -28,19 +32,19 @@ private final class WirelessIPAInstallerModel: ObservableObject {
             certificateURL = url
         } catch { self.error = error.localizedDescription }
     }
-    func start() async {
+    func start(localOnly: Bool = false) async {
         guard let selected, !preparing else { return }
         stop()
         let current = UUID(); generation = current
         preparing = true; error = nil
         defer { if generation == current { preparing = false } }
         do {
-            guard let ip = LANIPAServer.wifiAddress() else {
+            guard let ip = localOnly ? "127.0.0.1" : LANIPAServer.wifiAddress() else {
                 throw OperationError.invalidParameters(NSLocalizedString("Connect to Wi-Fi before starting the LAN server.", comment: ""))
             }
-            if authority == nil { await prepareCertificate() }
+            if !localOnly && authority == nil { await prepareCertificate() }
             guard generation == current else { return }
-            guard let authority else { return }
+            guard localOnly || authority != nil else { return }
             let selectedURL = selected.url
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
             directory = folder
@@ -66,20 +70,62 @@ private final class WirelessIPAInstallerModel: ObservableObject {
                 Task { @MainActor [weak self] in
                     guard let self, self.generation == current else { return }
                     self.status = update
+                    if let base = update.url, localOnly {
+                        self.systemInstallationURL = try? LANHTTP.semiLocalInstallationURL(base: base, bundleID: result.1, version: result.2, name: result.3)
+                    }
                     if let message = update.error { self.stop(); self.error = message }
                 }
             }
             self.server = server
             oldIdleTimer = UIApplication.shared.isIdleTimerDisabled; ownsIdleTimer = true
             UIApplication.shared.isIdleTimerDisabled = true
-            server.start(ipa: result.0, ip: ip, name: result.3, bundleID: result.1, version: result.2, authority: authority)
+            server.start(ipa: result.0, ip: ip, name: result.3, bundleID: result.1, version: result.2, authority: localOnly ? nil : authority, localOnly: localOnly)
         } catch {
             if generation == current { self.error = error.localizedDescription; stop() }
         }
     }
+    private func acquireInstallationLease() {
+        guard backgroundTask == .invalid else { return }
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "IPA installation transfer") { [weak self] in
+            Task { @MainActor in self?.stop() }
+        }
+    }
+
+    func installOnThisDevice() async {
+        guard let url = systemInstallationURL, !requestingInstallation else { return }
+        let current = generation
+        requestingInstallation = true
+        defer { if generation == current { requestingInstallation = false } }
+        do {
+            guard let address = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "url" })?.value,
+                  let manifest = URL(string: address) else { throw LANHTTP.Failure.badRequest }
+            let (data, response) = try await URLSession.shared.data(from: manifest)
+            guard (response as? HTTPURLResponse)?.statusCode == 200, data.count <= 65536,
+                  let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any], plist["items"] != nil else {
+                throw OperationError.invalidParameters(NSLocalizedString("The installation manifest service is unavailable. Try again when online.", comment: ""))
+            }
+        } catch {
+            if generation == current { self.error = error.localizedDescription }
+            return
+        }
+        guard generation == current else { return }
+        acquireInstallationLease()
+        UIApplication.shared.open(url) { [weak self] opened in
+            if !opened { Task { @MainActor in
+                self?.error = NSLocalizedString("iOS could not open the installation link.", comment: "")
+                self?.stop()
+            } }
+        }
+    }
+
     func stop() {
-        generation = UUID(); preparing = false
+        generation = UUID(); preparing = false; requestingInstallation = false
+        if backgroundTask != .invalid {
+            UIApplication.shared.endBackgroundTask(backgroundTask)
+            backgroundTask = .invalid
+        }
         server?.stop(); server = nil; status = LANIPAServer.Status()
+        systemInstallationURL = nil
         if ownsIdleTimer { UIApplication.shared.isIdleTimerDisabled = oldIdleTimer; ownsIdleTimer = false }
         if let directory { try? FileManager.default.removeItem(at: directory) }
         directory = nil
@@ -87,10 +133,13 @@ private final class WirelessIPAInstallerModel: ObservableObject {
 }
 
 struct WirelessIPAInstallerView: View {
+    var initialIPA: CacheItem? = nil
+    var installOnThisDevice = false
     @StateObject private var model = WirelessIPAInstallerModel()
     @StateObject private var library = CacheViewModel()
     @Environment(\.scenePhase) private var scenePhase
     @State private var selecting = false
+    @State private var requestedInstallation = false
 
     var body: some View {
         List {
@@ -101,18 +150,27 @@ struct WirelessIPAInstallerView: View {
                 }.disabled(model.preparing || model.status.url != nil)
                 if let item = model.selected { Text(item.sizeString).foregroundStyle(.secondary) }
             } header: { Text("Signed IPA") }.zLoaderSettingsRows()
-            Section {
-                if let url = model.certificateURL {
-                    ShareLink(item: url) { Label("Share HTTPS Certificate", systemImage: "lock.shield") }
-                }
-                Text("Install this certificate profile on the receiving device, then enable full trust in Settings → General → About → Certificate Trust Settings. Share only with devices you trust; remove the profile when you no longer need it.")
-                    .font(.footnote).foregroundStyle(.secondary)
-            } header: { Text("HTTPS Certificate") }.zLoaderSettingsRows()
+            if !installOnThisDevice {
+                Section {
+                    if let url = model.certificateURL {
+                        ShareLink(item: url) { Label("Share HTTPS Certificate", systemImage: "lock.shield") }
+                    }
+                    Text("Install this certificate profile on the receiving device, then enable full trust in Settings → General → About → Certificate Trust Settings. Share only with devices you trust; remove the profile when you no longer need it.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                } header: { Text("HTTPS Certificate") }.zLoaderSettingsRows()
+            }
             Section {
                 if let url = model.status.url {
                     Label("Server Running", systemImage: "wifi").foregroundStyle(.green)
-                    Text(url.absoluteString).font(.footnote).textSelection(.enabled)
-                    ShareLink(item: url) { Label("Share Installation Link", systemImage: "square.and.arrow.up") }
+                    if !installOnThisDevice { Text(url.absoluteString).font(.footnote).textSelection(.enabled) }
+                    if installOnThisDevice {
+                        SwiftUI.Button { Task { await model.installOnThisDevice() } } label: { Label("Install", systemImage: "square.and.arrow.down") }
+                            .disabled(model.requestingInstallation)
+                            .accessibilityIdentifier("library-system-install")
+                    } else {
+                        ShareLink(item: url) { Label("Share Installation Link", systemImage: "square.and.arrow.up") }
+                    }
+                    if model.requestingInstallation { ProgressView("Preparing Installation…") }
                     ProgressView(value: model.status.progress)
                     if model.status.complete {
                         Label("Transfer Complete", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
@@ -120,33 +178,44 @@ struct WirelessIPAInstallerView: View {
                     }
                     SwiftUI.Button("Stop Server", role: .destructive) { model.stop() }
                 } else {
-                    SwiftUI.Button { Task { await model.start() } } label: {
+                    SwiftUI.Button { Task { await model.start(localOnly: installOnThisDevice) } } label: {
                         HStack {
                             if model.preparing { ProgressView() }
                             Text(LocalizedStringKey(model.preparing ? "Preparing Server…" : "Start Server"))
                         }
                     }.disabled(model.selected == nil || model.preparing)
                 }
-                Text("Both devices must be on the same Wi-Fi network. Keep this screen open. The IPA must already authorize the receiving device and every required capability; HTTPS does not change its signature.")
+                Text(LocalizedStringKey(installOnThisDevice
+                    ? "The IPA stays on this device. An internet connection is required to start the installation."
+                    : "Both devices must be on the same Wi-Fi network. Keep this screen open. The IPA must already authorize the receiving device and every required capability; HTTPS does not change its signature."))
                     .font(.footnote).foregroundStyle(.secondary)
                 if let error = model.error { Text(error).foregroundStyle(.red) }
             } header: { Text("Local Server") }.zLoaderSettingsRows()
         }
-        .navigationTitle("Wireless IPA Installer")
+        .navigationTitle(installOnThisDevice ? Text("Install App") : Text("Wireless IPA Installer"))
         .zLoaderSettingsPage()
-        .task { await model.prepareCertificate() }
+        .task {
+            if let initialIPA { model.selected = initialIPA }
+            if !installOnThisDevice { await model.prepareCertificate() }
+            if installOnThisDevice { await model.start(localOnly: installOnThisDevice) }
+        }
+        .onChange(of: model.systemInstallationURL) { _, url in
+            guard installOnThisDevice else { return }
+            guard url != nil else { requestedInstallation = false; return }
+            if !requestedInstallation { requestedInstallation = true; Task { await model.installOnThisDevice() } }
+        }
         .onDisappear { model.stop() }
-        .onChange(of: scenePhase) { _, phase in if phase == .background { model.stop() } }
+        .onChange(of: scenePhase) { _, phase in if phase == .background && !model.hasInstallationLease { model.stop() } }
         .sheet(isPresented: $selecting) {
             NavigationStack {
                 List {
                     if library.isLoading { ProgressView() }
-                    ForEach(library.resignedApps) { item in
+                    ForEach(library.resignedApps.filter(\.isSigned)) { item in
                         SwiftUI.Button { model.selected = item; selecting = false } label: {
                             IPASelectionRow(item: item)
                         }
                     }
-                    if !library.isLoading && library.resignedApps.isEmpty { Text("No signed IPAs saved yet.") }
+                    if !library.isLoading && library.resignedApps.filter(\.isSigned).isEmpty { Text("No signed IPAs saved yet.") }
                 }
                 .navigationTitle("IPA Library")
                 .zLoaderSettingsPage()

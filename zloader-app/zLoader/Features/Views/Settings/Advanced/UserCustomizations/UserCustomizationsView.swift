@@ -100,12 +100,12 @@ struct UserCustomizationsView: View {
                                 .font(.body)
                                 .foregroundColor(.red)
                             Text("Clear local Anisette provisioning data from Keychain")
-                                .font(.system(size: 12, weight: .regular))
+                                .font(.system(.caption, weight: .regular))
                                 .foregroundColor(Color.secondary)
                         }
                         Spacer()
                         Image(systemName: "trash")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(.subheadline, weight: .semibold))
                             .foregroundColor(.red)
                     }
 
@@ -234,7 +234,7 @@ struct UserCustomizationsView: View {
                             Spacer()
                             if selectedBackend == backend {
                                 Image(systemName: "checkmark")
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(.system(.callout, weight: .bold))
                                     .foregroundColor(Color(uiColor: ThemeManager.shared.primaryColor))
                             }
                         }
@@ -271,13 +271,13 @@ struct UserCustomizationsView: View {
                                     .font(.body)
                                     .foregroundColor(isBackgroundServiceEnabled ? .primary : Color.primary.opacity(0.4))
                                 Text(mode.subtitle)
-                                    .font(.system(size: 13))
+                                    .font(.system(.footnote))
                                     .foregroundColor(Color.primary.opacity(isBackgroundServiceEnabled ? 0.6 : 0.3))
                             }
                             Spacer()
                             if selectedBackgroundServiceMode == mode {
                                 Image(systemName: "checkmark")
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(.system(.callout, weight: .bold))
                                     .foregroundColor(
                                         isBackgroundServiceEnabled
                                             ? Color(uiColor: ThemeManager.shared.primaryColor)
@@ -407,7 +407,7 @@ struct UserCustomizationsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if let subtitle = subtitle {
                         Text(LocalizedStringKey(subtitle))
-                            .font(.system(size: 12, weight: .regular))
+                            .font(.system(.caption, weight: .regular))
                             .foregroundColor(Color.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -415,7 +415,7 @@ struct UserCustomizationsView: View {
 
                 HStack {
                     Text(value.isEmpty ? placeholder : (unit != nil ? "\(value) \(unit!)" : value))
-                        .font(.system(size: 15))
+                        .font(.system(.subheadline))
                         .foregroundColor(value.isEmpty ? Color.primary.opacity(0.3) : .primary)
                     Spacer()
                 }

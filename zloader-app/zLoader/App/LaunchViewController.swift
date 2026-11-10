@@ -25,6 +25,7 @@ final class LaunchViewController: UIViewController {
         super.viewDidLoad()
         debugLog("[LaunchViewController] viewDidLoad()")
         #if targetEnvironment(simulator)
+        do { try LibraryUIPreview.prepareIfNeeded() } catch { debugLog("Library preview fixture preparation failed: \(error)") }
         if let preview = AuthenticationUIPreview.makeController() {
             didFinishLaunching = true
             embed(child: preview)

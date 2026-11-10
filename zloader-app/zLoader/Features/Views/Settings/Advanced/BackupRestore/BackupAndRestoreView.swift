@@ -32,7 +32,7 @@ struct BackupAndRestoreView: View {
                 }) {
                     HStack(spacing: 12) {
                         Image(systemName: "square.and.arrow.down")
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(.system(.headline, weight: .semibold))
                             .foregroundColor(.accentColor)
                         Text("Import Account")
                             .font(.body)
@@ -47,7 +47,7 @@ struct BackupAndRestoreView: View {
                 }) {
                     HStack(spacing: 12) {
                         Image(systemName: "square.and.arrow.up")
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(.system(.headline, weight: .semibold))
                             .foregroundColor(.accentColor)
                         Text("Export Account")
                             .font(.body)
@@ -71,7 +71,7 @@ struct BackupAndRestoreView: View {
                     }) {
                         HStack(spacing: 12) {
                             Image(systemName: "square.and.arrow.down")
-                                .font(.system(size: 18, weight: .semibold))
+                                .font(.system(.headline, weight: .semibold))
                                 .foregroundColor(.accentColor)
                             Text("Import Sources")
                                 .font(.body)
@@ -86,7 +86,7 @@ struct BackupAndRestoreView: View {
                     }) {
                         HStack(spacing: 12) {
                             Image(systemName: "square.and.arrow.up")
-                                .font(.system(size: 18, weight: .semibold))
+                                .font(.system(.headline, weight: .semibold))
                                 .foregroundColor(.accentColor)
                             Text("Export Sources")
                                 .font(.body)

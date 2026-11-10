@@ -18,6 +18,23 @@ struct LANInstallerTests {
             do { _ = try LANHTTP.parse(Data(raw.utf8)); fatalError("Invalid request accepted") } catch LANHTTP.Failure.badRequest { }
         }
         let base = URL(string: "https://192.168.1.2:1234/token/")!
+        let local = URL(string: "https://127.0.0.1:1234/token/")!
+        let installation = LANHTTP.installationURL(base: local)
+        let components = URLComponents(url: installation, resolvingAgainstBaseURL: false)!
+        precondition(components.scheme == "itms-services")
+        precondition(components.queryItems?.first(where: { $0.name == "url" })?.value == local.appendingPathComponent("manifest.plist").absoluteString)
+        let semi = try LANHTTP.semiLocalInstallationURL(base: URL(string: "http://127.0.0.1:4848/12345678-1234-1234-1234-123456789abc/")!, bundleID: "com.example.fixture", version: "1.2+build", name: "A&B + Test")
+        let outer = URLComponents(url: semi, resolvingAgainstBaseURL: false)!
+        let manifestAddress = outer.queryItems!.first(where: { $0.name == "url" })!.value!
+        let remote = URLComponents(string: manifestAddress)!
+        precondition(remote.host == "source.zloader.de" && remote.path == "/install/manifest.plist")
+        precondition(remote.queryItems!.first(where: { $0.name == "name" })!.value == "A&B + Test")
+        precondition(remote.percentEncodedQuery!.contains("%2B"))
+        precondition(remote.queryItems!.first(where: { $0.name == "url" })!.value!.hasPrefix("http://127.0.0.1:4848/"))
+        do {
+            _ = try LANHTTP.semiLocalInstallationURL(base: URL(string: "http://192.168.1.2:4848/token/")!, bundleID: "com.example.fixture", version: "1", name: "Fixture")
+            fatalError("Semi-local metadata must not reference a remote IPA")
+        } catch LANHTTP.Failure.badRequest {}
         let manifest = try LANHTTP.manifest(base: base, bundleID: "com.example.test", version: "42", name: "Fixture")
         let plist = try PropertyListSerialization.propertyList(from: manifest, format: nil) as! [String: Any]
         let items = plist["items"] as! [[String: Any]]

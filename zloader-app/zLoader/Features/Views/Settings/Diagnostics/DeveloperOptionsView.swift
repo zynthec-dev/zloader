@@ -154,7 +154,7 @@ struct DeveloperOptionsView: View {
                             .foregroundColor(.primary)
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(.subheadline, weight: .semibold))
                             .foregroundColor(Color.primary.opacity(0.4))
                     }
                     .frame(minHeight: 24)
@@ -317,7 +317,7 @@ struct DeveloperOptionsView: View {
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
                         .foregroundColor(.primary)
-                        .font(.system(size: 17))
+                        .font(.system(.body))
                         .frame(width: 90)
                         .onValueChange(of: tcpProbeTimeoutText) { newValue in
                             let filtered = newValue.filter { "0123456789".contains($0) }
@@ -458,7 +458,7 @@ struct DeveloperOptionsView: View {
                             .foregroundColor(.primary)
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(.subheadline, weight: .semibold))
                             .foregroundColor(Color.primary.opacity(0.4))
                     }
                     .frame(minHeight: 24)

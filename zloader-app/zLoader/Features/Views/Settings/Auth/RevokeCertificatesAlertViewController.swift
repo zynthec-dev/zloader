@@ -80,22 +80,25 @@ class RevokeCertificatesAlertViewController: UIViewController {
             let titleLabel = UILabel()
             let certName = cert.machineName ?? cert.name
             titleLabel.text = "\(index + 1). \(certName)"
-            titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+            titleLabel.font = .preferredFont(forTextStyle: .footnote)
+            titleLabel.adjustsFontForContentSizeCategory = true
             titleLabel.textColor = .label
-            titleLabel.numberOfLines = 1
+            titleLabel.numberOfLines = 0
 
             let serialLabel = UILabel()
             serialLabel.text = "Serial: \(cert.serialNumber)"
-            serialLabel.font = .systemFont(ofSize: 11, weight: .regular)
+            serialLabel.font = .preferredFont(forTextStyle: .caption2)
+            serialLabel.adjustsFontForContentSizeCategory = true
             serialLabel.textColor = .secondaryLabel
-            serialLabel.numberOfLines = 1
+            serialLabel.numberOfLines = 0
 
             let expLabel = UILabel()
             let expDate = cert.expiryDate != Date.distantPast ? ISO8601DateFormatter().string(from: cert.expiryDate) : "Unknown"
             expLabel.text = "Expires: \(expDate.prefix(10))"
-            expLabel.font = .systemFont(ofSize: 11, weight: .regular)
+            expLabel.font = .preferredFont(forTextStyle: .caption2)
+            expLabel.adjustsFontForContentSizeCategory = true
             expLabel.textColor = .secondaryLabel
-            expLabel.numberOfLines = 1
+            expLabel.numberOfLines = 0
 
             detailStack.addArrangedSubview(titleLabel)
             detailStack.addArrangedSubview(serialLabel)

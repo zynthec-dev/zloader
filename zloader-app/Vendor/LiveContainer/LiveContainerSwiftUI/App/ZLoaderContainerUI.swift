@@ -20,8 +20,6 @@ import SwiftUI
 
     @objc public static func toolbarItems() -> [UIBarButtonItem] {
         prepare()
-        let help = UIBarButtonItem(image: UIImage(systemName: "questionmark.circle"), primaryAction: UIAction(title: "Hilfe") { _ in action("help") })
-        help.accessibilityLabel = "Container-Hilfe"
         let link = UIBarButtonItem(image: UIImage(systemName: "link"), primaryAction: UIAction(title: "Link öffnen") { _ in action("link") })
         link.accessibilityLabel = "Link im Container öffnen"
         let sort = UIBarButtonItem(image: UIImage(systemName: "line.3.horizontal.decrease.circle"), menu: UIMenu(children: [UIDeferredMenuElement.uncached { completion in
@@ -35,7 +33,7 @@ import SwiftUI
             completion([search, UIMenu(options: .displayInline, children: sorting)])
         }]))
         sort.accessibilityLabel = "Container sortieren"
-        return [sort, link, help]
+        return [sort, link]
     }
 
     private static func action(_ name: String) {

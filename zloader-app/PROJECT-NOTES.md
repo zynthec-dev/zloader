@@ -57,3 +57,18 @@ single primary layered Icon Composer document and system-controlled appearance.
 The user also requested four tabs (News, Sources, Apps, Browse), Settings via the
 Apps toolbar beside Sign, optional tab labels, and Language first in Appearance.
 See `docs/zloader/UI-0.8.12.md` for the implementation and proof boundaries.
+
+## Tab navigation revision · 10 November 2026
+
+The user superseded the 0.8.12 tab order: Home, Sources, Apps, Settings. Home
+is the former Browse screen, localized as Startseite in German. Remove News
+from the tab bar and the redundant Apps toolbar Settings action. Settings keeps
+the same gearshape symbol; optional tab labels remain supported.
+
+The 0.8.13 follow-up also moves signing into the Library, retains source downloads
+and imports as unsigned library inputs, adds sorting/filtering, and uses the
+semi-local loopback HTTP installer with an HTTPS manifest from source.zloader.de
+for this device, and the existing HTTPS/Wi-Fi installer for another device. The user explicitly requested adaptive text and layouts
+throughout the app on iPhone and iPad, including enlarged text/zoom. Use native
+font and layout mechanisms; do not clamp Dynamic Type. See
+`docs/zloader/LIBRARY-UI-0.8.13.md` for validation limits.

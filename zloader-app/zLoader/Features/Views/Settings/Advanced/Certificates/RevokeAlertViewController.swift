@@ -42,7 +42,8 @@ class RevokeAlertViewController: UIViewController {
         
         let label = UILabel()
         label.text = NSLocalizedString("Keep Local Certificate", comment: "")
-        label.font = .systemFont(ofSize: 14)
+        label.font = .preferredFont(forTextStyle: .subheadline)
+        label.adjustsFontForContentSizeCategory = true
         label.isUserInteractionEnabled = true
         let tap = UITapGestureRecognizer(target: self, action: #selector(toggleKeepLocalCheckbox))
         label.addGestureRecognizer(tap)
@@ -61,7 +62,7 @@ class RevokeAlertViewController: UIViewController {
             stack.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
         
-        self.preferredContentSize = CGSize(width: 270, height: 32)
+        self.useAdaptiveAlertContent(preferredWidth: 270)
     }
     
     @objc func toggleKeepLocalCheckbox() {

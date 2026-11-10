@@ -125,7 +125,7 @@ class AppCardCollectionViewCell: UICollectionViewCell
         self.screenshotsCollectionView.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: inset, bottom: 0, trailing: inset)
         
         NSLayoutConstraint.activate([
-            self.bannerView.heightAnchor.constraint(equalToConstant: AppBannerView.standardHeight - inset)
+            self.bannerView.heightAnchor.constraint(greaterThanOrEqualToConstant: AppBannerView.standardHeight - inset)
         ])
     }
     
@@ -373,7 +373,7 @@ extension AppCardCollectionViewCell
         self.bannerView.tintColor = storeApp.tintColor
         self.bannerView.configure(for: storeApp, showSourceIcon: showSourceIcon)
         
-        self.bannerView.subtitleLabel.numberOfLines = 1
+        self.bannerView.subtitleLabel.numberOfLines = 0
         self.bannerView.subtitleLabel.lineBreakMode = .byTruncatingTail
         self.bannerView.subtitleLabel.minimumScaleFactor = 0.8
         self.bannerView.subtitleLabel.text = storeApp.developerName

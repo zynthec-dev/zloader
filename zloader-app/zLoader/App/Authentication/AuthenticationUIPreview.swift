@@ -13,6 +13,11 @@ import SwiftUI
             navigation.setViewControllers([result], animated: false)
         }
         switch mode {
+        case "alert":
+            navigation.setViewControllers([AdaptiveAlertPreview { showResult("AlertSelection") }], animated: false)
+        case "installation":
+            navigation.setNavigationBarHidden(true, animated: false)
+            navigation.setViewControllers([ZLoaderHostingController(rootView: IPAInstallDestinationView(filename: "Example.ipa", checkDeviceAvailability: { false }, installOnDevice: { showResult("Device") }, installInContainer: { showResult("Container") }, cancel: { showResult("Cancelled") }), usesGlass: false)], animated: false)
         case "code":
             let screen = VerificationCodeView(
                 explanation: String(localized: "Please enter the 6-digit verification code that was sent to your Apple devices."),
@@ -42,6 +47,39 @@ import SwiftUI
         default: return nil
         }
         return navigation
+    }
+}
+private final class AdaptiveAlertPreview: UIViewController {
+    let selected: () -> Void
+    init(selected: @escaping () -> Void) { self.selected = selected; super.init(nibName: nil, bundle: nil) }
+    required init?(coder: NSCoder) { fatalError("Use init(selected:)") }
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.spacing = 8
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
+        for index in 0..<3 {
+            let button = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in self?.selected() })
+            button.setImage(UIImage(systemName: "square"), for: .normal)
+            button.accessibilityIdentifier = "alert-choice-\(index)"
+            button.widthAnchor.constraint(equalToConstant: 44).isActive = true
+            button.heightAnchor.constraint(equalToConstant: 44).isActive = true
+            let label = UILabel()
+            label.text = "Längere Bezeichnung für eine Auswahl im Dialog \(index + 1)"
+            label.font = .systemFont(ofSize: 14)
+            let row = UIStackView(arrangedSubviews: [button, label])
+            row.alignment = .center
+            row.spacing = 8
+            stack.addArrangedSubview(row)
+        }
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 4),
+            stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -4),
+            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+        ])
+        useAdaptiveAlertContent(preferredWidth: 270)
     }
 }
 #endif

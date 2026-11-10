@@ -107,14 +107,14 @@ struct PairingFileManagementView: View {
     private var activeProtocolSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("ACTIVE PROTOCOL")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(.footnote, weight: .semibold))
                 .foregroundColor(Color.secondary)
                 .padding(.horizontal, 4)
 
             VStack(spacing: 0) {
                 HStack {
                     Text("Active Protocol")
-                        .font(.system(size: 16))
+                        .font(.system(.callout))
                         .foregroundColor(.primary)
 
                     Spacer()
@@ -126,7 +126,7 @@ struct PairingFileManagementView: View {
                             .shadow(color: ledColor(for: viewModel.activeProtocol).opacity(0.8), radius: 3)
 
                         Text(activeProtocolTagText(for: viewModel.activeProtocol))
-                            .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                            .font(.system(.footnote, design: .monospaced, weight: .semibold))
                             .foregroundColor(.primary)
                     }
                     .padding(.horizontal, 10)
@@ -142,7 +142,7 @@ struct PairingFileManagementView: View {
 
                 HStack {
                     Text("Preferred Protocol")
-                        .font(.system(size: 16))
+                        .font(.system(.callout))
                         .foregroundColor(.primary)
 
                     Spacer()
@@ -154,7 +154,7 @@ struct PairingFileManagementView: View {
                             .shadow(color: (viewModel.preferredProtocol != nil ? ledColor(for: viewModel.preferredProtocol!) : Color.gray).opacity(0.8), radius: 3)
 
                         Text(viewModel.preferredProtocol != nil ? activeProtocolTagText(for: viewModel.preferredProtocol!) : "None")
-                            .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                            .font(.system(.footnote, design: .monospaced, weight: .semibold))
                             .foregroundColor(.primary)
                     }
                     .padding(.horizontal, 10)
@@ -180,7 +180,7 @@ struct PairingFileManagementView: View {
     private var pairingFilesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("PAIRING FILES")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(.footnote, weight: .semibold))
                 .foregroundColor(Color.secondary)
                 .padding(.horizontal, 4)
 
@@ -330,18 +330,18 @@ struct PairingFileManagementView: View {
     private func installedCardHeader(for proto: PairingProtocol, isValid: Bool) -> some View {
         HStack(spacing: 12) {
             Image(systemName: proto == .rppairing ? "bolt.horizontal.circle.fill" : "lock.shield.fill")
-                .font(.system(size: 22))
+                .font(.system(.title2))
                 .foregroundColor(proto == .rppairing ? .cyan : .green)
 
             Text(LocalizedStringKey(proto == .rppairing ? "Remote Pairing File" : "Lockdown Pairing File"))
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(.callout, weight: .bold))
                 .foregroundColor(.primary)
 
             Spacer()
 
             if isValid {
                 Text("Configured")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(.caption, weight: .semibold))
                     .foregroundColor(.green)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -349,7 +349,7 @@ struct PairingFileManagementView: View {
                     .cornerRadius(6)
             } else {
                 Text("Invalid")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(.caption, weight: .semibold))
                     .foregroundColor(.orange)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -358,27 +358,27 @@ struct PairingFileManagementView: View {
             }
 
             Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(.footnote, weight: .semibold))
                 .foregroundColor(Color.primary.opacity(0.3))
         }
         .padding(.horizontal, 16)
-        .frame(height: 56)
+        .frame(minHeight: 56)
     }
 
     private func missingCardHeader(for proto: PairingProtocol) -> some View {
         HStack(spacing: 12) {
             Image(systemName: proto == .rppairing ? "bolt.horizontal.circle" : "lock.shield")
-                .font(.system(size: 22))
+                .font(.system(.title2))
                 .foregroundColor(Color.primary.opacity(0.3))
 
             Text(LocalizedStringKey(proto == .rppairing ? "Remote Pairing File" : "Lockdown Pairing File"))
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(.callout, weight: .bold))
                 .foregroundColor(Color.primary.opacity(0.8))
 
             Spacer()
 
             Text("Missing")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(.caption, weight: .semibold))
                 .foregroundColor(.red)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
@@ -386,11 +386,11 @@ struct PairingFileManagementView: View {
                 .cornerRadius(6)
 
             Image(systemName: "square.and.arrow.down")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(.subheadline, weight: .semibold))
                 .foregroundColor(.accentColor)
         }
         .padding(.horizontal, 16)
-        .frame(height: 56)
+        .frame(minHeight: 56)
     }
 
     private func identifierRow(label: String, value: String, fieldKey: String) -> some View {
@@ -402,15 +402,15 @@ struct PairingFileManagementView: View {
         } label: {
             HStack {
                 Text(label)
-                    .font(.system(size: 14))
+                    .font(.system(.subheadline))
                     .foregroundColor(Color.secondary)
                 Spacer()
                 Text(displayValue)
-                    .font(.system(size: 13, weight: .medium, design: isRevealed ? .monospaced : .default))
+                    .font(.system(.footnote, weight: .medium))
                     .foregroundColor(Color.primary.opacity(0.9))
             }
             .padding(.horizontal, 16)
-            .frame(height: 40)
+            .frame(minHeight: 40)
         }
         .buttonStyle(.plain)
     }
@@ -418,24 +418,24 @@ struct PairingFileManagementView: View {
     private func infoRow(label: String, value: String, isMonospaced: Bool = false) -> some View {
         HStack {
             Text(label)
-                .font(.system(size: 14))
+                .font(.system(.subheadline))
                 .foregroundColor(Color.secondary)
             Spacer()
             Text(value)
-                .font(.system(size: 13, weight: .medium, design: isMonospaced ? .monospaced : .default))
+                .font(.system(.footnote, weight: .medium))
                 .foregroundColor(Color.primary.opacity(0.85))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 16)
-        .frame(height: 40)
+        .frame(minHeight: 40)
     }
 
     @ViewBuilder
     private func protocolStatusRow(for proto: PairingProtocol) -> some View {
         HStack {
             Text("Status")
-                .font(.system(size: 14))
+                .font(.system(.subheadline))
                 .foregroundColor(Color.secondary)
 
             Spacer()
@@ -449,7 +449,7 @@ struct PairingFileManagementView: View {
                             .shadow(color: ledColor(for: proto).opacity(0.8), radius: 3)
 
                         Text("Active")
-                            .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                            .font(.system(.footnote, design: .monospaced, weight: .semibold))
                             .foregroundColor(.primary)
                     }
                     .padding(.horizontal, 10)
@@ -465,7 +465,7 @@ struct PairingFileManagementView: View {
                             .shadow(color: Color.yellow.opacity(0.8), radius: 3)
 
                         Text("Preferred")
-                            .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                            .font(.system(.footnote, design: .monospaced, weight: .semibold))
                             .foregroundColor(.primary)
                     }
                     .padding(.horizontal, 10)
@@ -475,13 +475,13 @@ struct PairingFileManagementView: View {
             }
         }
         .padding(.horizontal, 16)
-        .frame(height: 40)
+        .frame(minHeight: 40)
     }
 
     private var pairingMethodsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("PAIRING METHODS")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(.footnote, weight: .semibold))
                 .foregroundColor(Color.secondary)
                 .padding(.horizontal, 4)
 
@@ -500,7 +500,7 @@ struct PairingFileManagementView: View {
     private var managementSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("MANAGEMENT")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(.footnote, weight: .semibold))
                 .foregroundColor(Color.secondary)
                 .padding(.horizontal, 4)
 
@@ -510,7 +510,7 @@ struct PairingFileManagementView: View {
                 }) {
                     HStack(spacing: 12) {
                         Image(systemName: "arrow.counterclockwise.circle")
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(.system(.headline, weight: .semibold))
                             .foregroundColor(.red)
                         Text("Reset Pairing Files")
                             .font(.body)

@@ -119,7 +119,7 @@ struct SideJITServerConfigView: View {
             Toggle(isOn: $isServerEnabled) {
                 HStack(spacing: 12) {
                     Image(systemName: "bolt.fill")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(.title3, weight: .semibold))
                         .foregroundColor(.accentColor)
                         .frame(width: 32, height: 32)
                         .background(Color.accentColor.opacity(0.15))
@@ -166,10 +166,10 @@ struct SideJITServerConfigView: View {
                     .layoutPriority(1)
                 Spacer()
                 Text(!isServerEnabled ? "Disabled" : (resolvedAddress.isEmpty ? "Resolving…" : resolvedAddress))
-                    .font(.system(size: 13, design: .monospaced))
+                    .font(.system(.footnote, design: .monospaced))
                     .foregroundColor((!isServerEnabled || resolvedAddress.isEmpty) ? .secondary : .primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .contextMenu {
                 if !resolvedAddress.isEmpty {
@@ -201,9 +201,9 @@ struct SideJITServerConfigView: View {
         ) {
             HStack {
                 TextField(AppConstants.SideJIT.defaultServerURL, text: $customAddress)
-                    .font(.system(size: 12.5, design: .monospaced))
-                    .minimumScaleFactor(0.7)
-                    .lineLimit(1)
+                    .font(.system(.footnote, design: .monospaced))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .fixedSize(horizontal: false, vertical: true)
                     .autocapitalization(.none)
                     .disableAutocorrection(true)
                     .keyboardType(.URL)
@@ -297,7 +297,7 @@ struct SideJITServerConfigView: View {
                     Text(log.endpoint)
                         .font(.system(.caption, design: .monospaced))
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
                     
                     Spacer()
                     

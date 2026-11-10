@@ -6,7 +6,8 @@ import Security
 struct LANServerFixture {
     static func main() throws {
         let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
-        guard let ip = LANIPAServer.wifiAddress() else { fatalError("Wi-Fi IPv4 is required for this integration test") }
+        let localOnly = ProcessInfo.processInfo.environment["ZLOADER_LOOPBACK_TEST"] == "1"
+        guard let ip = localOnly ? "127.0.0.1" : LANIPAServer.wifiAddress() else { fatalError("Wi-Fi IPv4 is required for this integration test") }
         let authority = try LANCertificate.createAuthority(name: "zLoader LAN test")
         try PortablePKCS12.pem(authority.certificate, label: "CERTIFICATE").write(to: directory.appendingPathComponent("ca.pem"))
         let stopped = DispatchSemaphore(value: 0)
@@ -18,7 +19,7 @@ struct LANServerFixture {
             } catch { fatalError("Could not write fixture status: \(error)") }
             if status.url == nil { stopped.signal() }
         }
-        server.start(ipa: directory.appendingPathComponent("fixture.ipa"), ip: ip, name: "Test app", bundleID: "com.example.fixture", version: "42", authority: authority)
+        server.start(ipa: directory.appendingPathComponent("fixture.ipa"), ip: ip, name: "Test app", bundleID: "com.example.fixture", version: "42", authority: localOnly ? nil : authority, localOnly: localOnly)
         while let line = readLine() {
             if line == "stop" {
                 server.stop()

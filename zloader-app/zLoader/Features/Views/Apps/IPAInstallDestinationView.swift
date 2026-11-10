@@ -8,48 +8,58 @@ struct IPAInstallDestinationView: View {
     let installOnDevice: () -> Void
     let installInContainer: () -> Void
     let cancel: () -> Void
+    @ScaledMetric(relativeTo: .body) private var spacing = 16
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    Text(filename).font(.headline).lineLimit(3)
-                }.zLoaderSettingsRows()
-                Section {
-                    SwiftUI.Button(action: installOnDevice) {
-                        option("Auf dem Gerät installieren", icon: "iphone", explanation:
-                            "Eigenständige App mit eigenem Homescreen-Symbol. Benötigt eine gültige Signieridentität und passende Apple-Profile; unterstützt die dafür freigegebenen Systemfunktionen.")
+            GeometryReader { geometry in
+                List {
+                    Section { Text(verbatim: filename).font(.headline).textSelection(.enabled) }
+                    Section {
+                        SwiftUI.Button(action: installOnDevice) {
+                            option("On This Device", icon: "iphone", explanation:
+                                "Install as a separate app with its own Home Screen icon. Requires a valid signing identity and matching profiles.")
+                                .frame(minHeight: geometry.size.height / 3, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(checkingAppIDs || appIDLimitReached)
+                        .accessibilityIdentifier("install-destination-device")
+                        if checkingAppIDs { ProgressView("Checking App IDs…") }
+                        else if appIDLimitReached {
+                            Text("No free App IDs remain. You can still install this IPA in an App Container.")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .accessibilityIdentifier("install-destination-app-id-limit")
+                        }
                     }
-                    .disabled(checkingAppIDs || appIDLimitReached)
-                    .accessibilityIdentifier("install-destination-device")
-                    if checkingAppIDs {
-                        ProgressView("App-IDs werden geprüft …")
-                    } else if appIDLimitReached {
-                        Text("Keine App-IDs mehr verfügbar (0 von 10). Mit diesem kostenlosen Apple-Account kannst du die IPA weiterhin als Container installieren.")
-                            .font(.subheadline).foregroundStyle(.secondary)
-                            .accessibilityIdentifier("install-destination-app-id-limit")
+                    Section {
+                        SwiftUI.Button(action: installInContainer) {
+                            option("App Container", icon: "shippingbox", explanation:
+                                "Run inside zLoader with separate app data. Uses zLoader’s permissions and requires compatible signing or supported JIT.")
+                                .frame(minHeight: geometry.size.height / 3, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("install-destination-container")
                     }
-                    SwiftUI.Button(action: installInContainer) {
-                        option("Als Container installieren", icon: "shippingbox", explanation:
-                            "Läuft innerhalb von zLoader mit eigenen App-Daten. Mehrere Datencontainer, Tweaks und Homescreen-Verknüpfungen sind möglich. Teilt Berechtigungen mit zLoader; keine eigenen Push-Mitteilungen oder App-Erweiterungen. Die Laufzeit benötigt eine geeignete Signierung oder unterstütztes JIT.")
-                    }.accessibilityIdentifier("install-destination-container")
-                }.zLoaderSettingsRows()
+                }
             }
             .task {
                 appIDLimitReached = await checkDeviceAvailability()
                 checkingAppIDs = false
             }
-            .navigationTitle("Installation wählen")
+            .navigationTitle("Choose Installation")
             .navigationBarTitleDisplayMode(.inline)
-            .zLoaderSettingsPage()
-            .toolbar { ToolbarItem(placement: .cancellationAction) { SwiftUI.Button("Abbrechen", action: cancel) } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { SwiftUI.Button("Cancel", action: cancel) } }
         }
     }
 
-    private func option(_ title: String, icon: String, explanation: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label(title, systemImage: icon).font(.headline)
-            Text(explanation).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        }.padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
+    private func option(_ title: LocalizedStringKey, icon: String, explanation: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            Label { Text(title).foregroundStyle(.primary) } icon: { Image(systemName: icon).foregroundStyle(Color.accentColor) }.font(.headline)
+            Text(explanation).font(.subheadline).foregroundStyle(.secondary)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical)
     }
 }

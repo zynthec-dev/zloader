@@ -164,7 +164,7 @@ struct BundleItemRow: View {
             // Selection indicator or file icon
             if isSelecting {
                 Image(systemName: selected ? "checkmark.circle.fill" : (item.isDirectory ? "minus.circle" : "circle"))
-                    .font(.system(size: 22))
+                    .font(.system(.title2))
                     #if !os(tvOS)
                     .foregroundColor(selected ? .accentColor : (item.isDirectory ? Color(.systemGray3) : Color(.systemGray2)))
                     #else
@@ -173,7 +173,7 @@ struct BundleItemRow: View {
                     .frame(width: 28)
             } else {
                 Image(systemName: fileIcon)
-                    .font(.system(size: 20))
+                    .font(.system(.title3))
                     .foregroundColor(iconColor)
                     .frame(width: 28)
             }
@@ -191,7 +191,7 @@ struct BundleItemRow: View {
             // In select mode still show file icon on the right
             if isSelecting {
                 Image(systemName: fileIcon)
-                    .font(.system(size: 16))
+                    .font(.system(.callout))
                     .foregroundColor(iconColor)
                     .opacity(0.5)
             }
@@ -575,7 +575,7 @@ struct PlistResourceViewer: View {
             } else {
                 ScrollView {
                     Text(rawText.isEmpty ? "Loading..." : rawText)
-                        .font(.system(size: 12, design: .monospaced))
+                        .font(.system(.caption, design: .monospaced))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
                 }
@@ -647,7 +647,7 @@ struct ResourceTextViewer: View {
     var body: some View {
         ScrollView {
             Text(content.isEmpty ? "Loading..." : content)
-                .font(.system(size: 12, design: .monospaced))
+                .font(.system(.caption, design: .monospaced))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
         }

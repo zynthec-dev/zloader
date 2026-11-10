@@ -44,7 +44,7 @@ public struct SuffixEnforcedTextField: UIViewRepresentable {
         let current = text
         verboseLog("[SuffixEnforcedTextField] applyAttributedText: text='\(current)', suffix='\(suffix)', isSuffixEnforced=\(isSuffixEnforced)")
         let attr = NSMutableAttributedString(string: current, attributes: [
-            .font: UIFont.systemFont(ofSize: 15),
+            .font: UIFont.preferredFont(forTextStyle: .body),
             .foregroundColor: UIColor.label
         ])
         if isSuffixEnforced && !suffix.isEmpty && current.hasSuffix(suffix) {
@@ -64,7 +64,8 @@ public struct SuffixEnforcedTextField: UIViewRepresentable {
         verboseLog("[SuffixEnforcedTextField] makeUIView: initial text='\(text)', suffix='\(suffix)', isSuffixEnforced=\(isSuffixEnforced)")
         let tf = UITextField()
         tf.placeholder = placeholder
-        tf.font = .systemFont(ofSize: 15)
+        tf.font = .preferredFont(forTextStyle: .body)
+        tf.adjustsFontForContentSizeCategory = true
         tf.textColor = .label
         tf.autocapitalizationType = autocapitalization
         tf.autocorrectionType = .no
@@ -81,6 +82,11 @@ public struct SuffixEnforcedTextField: UIViewRepresentable {
         context.coordinator.parent = self
         verboseLog("[SuffixEnforcedTextField] updateUIView: uiView.text='\(uiView.text ?? "")', binding text='\(text)', suffix='\(suffix)'")
         applyAttributedText(to: uiView)
+    }
+
+    public func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextField, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? uiView.intrinsicContentSize.width,
+               height: uiView.intrinsicContentSize.height)
     }
 
     public func makeCoordinator() -> Coordinator {

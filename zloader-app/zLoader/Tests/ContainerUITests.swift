@@ -44,7 +44,7 @@ final class ContainerUITests: XCTestCase {
         XCTAssertTrue(pages.buttons["App-Container"].isSelected)
         app.swipeRight()
         XCTAssertTrue(pages.buttons["Auf dem Gerät"].isSelected)
-        app.tabBars.buttons["Entdecken"].tap()
+        app.tabBars.buttons["Startseite"].tap()
         XCTAssertTrue(app.buttons["discover-ipa-library"].waitForExistence(timeout: 5))
         app.buttons["discover-ipa-library"].tap()
         attach("discover-ipa-library")
@@ -356,7 +356,7 @@ final class ContainerUITests: XCTestCase {
         app.terminate()
         app.launchArguments += ["-hasCompletedOnboarding", "YES"]
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["main-tab-2"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["main-tab-2"].firstMatch.waitForExistence(timeout: 15))
         openSettings()
         let appearance = app.cells["settings-appearance"]
         for _ in 0..<8 where !appearance.isHittable { app.swipeUp() }
@@ -371,8 +371,8 @@ final class ContainerUITests: XCTestCase {
         attach("ui0812-tab-labels-hidden")
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["main-tab-2"].waitForExistence(timeout: 15))
-        XCTAssertEqual(app.tabBars.buttons["main-tab-2"].label, "Apps")
+        XCTAssertTrue(app.buttons["main-tab-2"].firstMatch.waitForExistence(timeout: 15))
+        XCTAssertEqual(app.buttons["main-tab-2"].firstMatch.label, "Apps")
         openSettings()
         for _ in 0..<8 where !appearance.isHittable { app.swipeUp() }
         appearance.tap()
@@ -416,7 +416,7 @@ final class ContainerUITests: XCTestCase {
                     XCTAssertTrue(app.buttons["Verstanden"].isHittable)
                     XCTAssertFalse(app.buttons["Got it"].exists)
                 default:
-                    XCTAssertTrue(app.otherElements["splash-screen"].waitForExistence(timeout: 10))
+                    XCTAssertTrue(app.descendants(matching: .any)["splash-screen"].firstMatch.waitForExistence(timeout: 10))
                     XCTAssertFalse(app.tabBars.firstMatch.exists)
                     XCTAssertFalse(app.buttons.firstMatch.exists)
                 }
@@ -441,9 +441,9 @@ final class ContainerUITests: XCTestCase {
             app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES", "-zLoader.appearance", appearance]
             app.launch()
             XCTAssertTrue(app.tabBars.buttons["Apps"].waitForExistence(timeout: 15))
-            for tab in ["News", "Quellen", "Apps", "Entdecken"] {
+            for tab in ["Startseite", "Quellen", "Apps", "Einstellungen"] {
                 app.tabBars.buttons[tab].tap()
-                attach("ui0812-" + tab + "-" + appearance)
+                attach("ui0813-" + tab + "-" + appearance)
                 if tab == "Apps" {
                     let pages = app.segmentedControls["my-apps-pages"]
                     XCTAssertTrue(pages.buttons["Auf dem Gerät"].exists)
@@ -478,8 +478,8 @@ final class ContainerUITests: XCTestCase {
         app.launchEnvironment.removeValue(forKey: "ZLOADER_UI_PREVIEW")
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["main-tab-2"].waitForExistence(timeout: 15))
-        app.tabBars.buttons["main-tab-2"].tap()
+        XCTAssertTrue(app.buttons["main-tab-2"].firstMatch.waitForExistence(timeout: 15))
+        app.buttons["main-tab-2"].firstMatch.tap()
         let menu = app.buttons["my-apps-page-menu"]
         XCTAssertTrue(menu.waitForExistence(timeout: 10))
         menu.tap()
@@ -592,20 +592,24 @@ final class ContainerUITests: XCTestCase {
     }
 
     func test015LocalizedTabOrder() throws {
-        for (language, locale, expected) in [("de", "de_DE", ["News", "Quellen", "Apps", "Entdecken"]), ("en", "en_US", ["News", "Sources", "Apps", "Browse"])] {
+        for (language, locale, expected) in [("de", "de_DE", ["Startseite", "Quellen", "Apps", "Einstellungen"]), ("en", "en_US", ["Home", "Sources", "Apps", "Settings"])] {
             app.terminate()
             app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", locale, "-hasCompletedOnboarding", "YES"]
             app.launch()
-            let tabs = (0..<5).map { app.buttons["main-tab-\($0)"].firstMatch }
+            let tabs = (0..<4).map { app.buttons["main-tab-\($0)"].firstMatch }
             XCTAssertTrue(tabs[0].waitForExistence(timeout: 20))
-            for index in 0..<5 { XCTAssertEqual(tabs[index].label, expected[index]) }
-            for index in 0..<4 { XCTAssertLessThan(tabs[index].frame.midX, tabs[index + 1].frame.midX) }
+            for index in 0..<4 { XCTAssertEqual(tabs[index].label, expected[index]) }
+            for index in 0..<3 { XCTAssertLessThan(tabs[index].frame.midX, tabs[index + 1].frame.midX) }
             XCTAssertEqual(tabs[2].label, "Apps")
+            tabs[0].tap()
+            XCTAssertTrue(app.buttons["discover-ipa-library"].waitForExistence(timeout: 10))
+            XCTAssertFalse(app.tabBars.buttons["News"].exists)
             tabs[2].tap()
+            XCTAssertFalse(app.buttons["my-apps-settings"].exists)
             XCTAssertTrue(app.buttons["my-apps-add"].waitForExistence(timeout: 10))
-            tabs[4].tap()
+            tabs[3].tap()
             XCTAssertTrue(app.cells["settings-signing-identities"].waitForExistence(timeout: 10))
-            attach("settings088-tabs-\(language)")
+            attach("tabs0813-\(language)")
         }
     }
 
@@ -858,23 +862,191 @@ final class ContainerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["fixture-title"].waitForExistence(timeout: 20))
     }
 
+    func test024LibraryAndUnsignedInstallPicker() throws {
+        app.terminate()
+        app.launchEnvironment["ZLOADER_LIBRARY_FIXTURES"] = "1"
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES", "-zLoader.showTabLabels", "YES"]
+        app.launch()
+        let home = app.buttons["main-tab-0"].firstMatch
+        XCTAssertTrue(home.waitForExistence(timeout: 15))
+        home.tap()
+        let library = app.buttons["discover-ipa-library"]
+        XCTAssertTrue(library.waitForExistence(timeout: 15))
+        XCTAssertEqual(library.label, "Bibliothek")
+        openLibrary()
+        XCTAssertTrue(app.buttons["library-import"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["library-sign"].exists)
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "library-item-"))
+        expectation(for: NSPredicate(format: "count == 3"), evaluatedWith: rows)
+        waitForExpectations(timeout: 15)
+        XCTAssertTrue(rows.element(boundBy: 0).label.contains("Signed Fixture"))
+        app.buttons["library-import"].tap()
+        let cancelImport = app.buttons.matching(NSPredicate(format: "label IN %@", ["Abbrechen", "Cancel"])).firstMatch
+        XCTAssertTrue(cancelImport.waitForExistence(timeout: 10))
+        attach("library0813-import-without-installing")
+        cancelImport.tap()
+        XCTAssertTrue(app.buttons["library-sign"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+        XCTAssertFalse(app.buttons["In Dateien sichern"].exists)
+        attach("library0813-default-newest")
+        rows.element(boundBy: 0).press(forDuration: 1.2)
+        let install = app.buttons["Installieren"]
+        let other = app.buttons["Auf anderem Gerät installieren"]
+        XCTAssertTrue(install.waitForExistence(timeout: 5))
+        XCTAssertTrue(other.exists)
+        XCTAssertLessThan(install.frame.minY, other.frame.minY)
+        other.tap()
+        XCTAssertTrue(app.staticTexts["Signed Fixture"].waitForExistence(timeout: 10))
+        attach("library0813-other-device-server")
+        app.buttons["Fertig"].tap()
+        rows.element(boundBy: 0).press(forDuration: 1.2)
+        app.buttons["Installieren"].tap()
+        XCTAssertTrue(app.staticTexts["Die IPA bleibt auf diesem Gerät. Zum Starten der Installation wird eine Internetverbindung benötigt."].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["library-install-trust-profile"].exists)
+        attach("library0813-system-install-no-manual-profile")
+        app.buttons["Fertig"].tap()
+        app.buttons["library-sort-filter"].tap()
+        app.buttons["Unsigniert"].tap()
+        expectation(for: NSPredicate(format: "count == 2"), evaluatedWith: rows)
+        waitForExpectations(timeout: 5)
+        XCTAssertFalse(rows.allElementsBoundByIndex.contains { $0.label.contains("Signed Fixture") })
+        app.buttons["library-sort-filter"].tap()
+        app.buttons["Hinzugefügt (älteste zuerst)"].tap()
+        XCTAssertTrue(rows.element(boundBy: 0).label.contains("Older Download"))
+        attach("library0813-filter-oldest")
+        app.buttons["library-sign"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["signing-method"].waitForExistence(timeout: 10))
+        app.buttons["signing-choose-ipa"].tap()
+        app.buttons["Aus Bibliothek wählen"].tap()
+        let inputs = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "signing-library-item-"))
+        expectation(for: NSPredicate(format: "count == 2"), evaluatedWith: inputs)
+        waitForExpectations(timeout: 10)
+        XCTAssertFalse(inputs.allElementsBoundByIndex.contains { $0.label.contains("Signed Fixture") })
+        inputs.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["signing-choose-ipa"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["signing-choose-ipa"].label.contains("Download"))
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["signing-root-back"].tap()
+        app.buttons["main-tab-2"].firstMatch.tap()
+        XCTAssertFalse(app.buttons["my-apps-sign"].exists)
+        app.buttons["my-apps-add"].tap()
+        app.buttons["Aus Bibliothek wählen"].tap()
+        expectation(for: NSPredicate(format: "count == 2"), evaluatedWith: rows)
+        waitForExpectations(timeout: 10)
+        XCTAssertFalse(rows.allElementsBoundByIndex.contains { $0.label.contains("Signed Fixture") })
+        rows.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["install-destination-device"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["install-destination-container"].exists)
+        attach("library0813-install-destination")
+        app.buttons["Abbrechen"].tap()
+        app.launchEnvironment.removeValue(forKey: "ZLOADER_LIBRARY_FIXTURES")
+    }
+
+    func test025AdaptiveLibraryAndInstallation() throws {
+        for category in ["UICTContentSizeCategoryXS", "UICTContentSizeCategoryXXXL", "UICTContentSizeCategoryAccessibilityXXXL"] {
+            app.terminate()
+            app.launchEnvironment["ZLOADER_LIBRARY_FIXTURES"] = "1"
+            app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES", "-UIPreferredContentSizeCategoryName", category, "-zLoader.showTabLabels", "YES"]
+            app.launch()
+            let home = app.buttons["main-tab-0"].firstMatch
+            XCTAssertTrue(home.waitForExistence(timeout: 15)); home.tap()
+            openLibrary()
+            XCTAssertTrue(app.buttons["library-import"].waitForExistence(timeout: 10))
+            XCTAssertTrue(app.buttons["library-import"].isHittable)
+            XCTAssertTrue(app.buttons["library-sign"].isHittable)
+            XCTAssertTrue(app.buttons["library-sort-filter"].isHittable)
+            attach("adaptive0813-library-" + category)
+            app.buttons["signing-root-back"].tap()
+            openSettings()
+            for _ in 0..<8 where !app.cells["settings-appearance"].isHittable { app.swipeUp() }
+            XCTAssertTrue(app.cells["settings-appearance"].isHittable)
+            attach("adaptive0813-settings-" + category)
+            app.terminate()
+            app.launchEnvironment["ZLOADER_UI_PREVIEW"] = "installation"
+            app.launch()
+            let container = app.buttons["install-destination-container"]
+            XCTAssertTrue(app.buttons["install-destination-device"].waitForExistence(timeout: 10))
+            for _ in 0..<10 where !container.exists || !container.isHittable { app.swipeUp() }
+            XCTAssertTrue(container.waitForExistence(timeout: 5))
+            XCTAssertTrue(container.isHittable)
+            attach("adaptive0813-installation-" + category)
+            container.tap()
+            XCTAssertTrue(app.staticTexts["Container"].waitForExistence(timeout: 5))
+            app.launchEnvironment.removeValue(forKey: "ZLOADER_UI_PREVIEW")
+        }
+        app.launchEnvironment.removeValue(forKey: "ZLOADER_LIBRARY_FIXTURES")
+    }
+
+    func test026AdaptiveLegacyAlertContent() throws {
+        app.terminate()
+        app.launchEnvironment["ZLOADER_UI_PREVIEW"] = "alert"
+        app.launchArguments = ["-AppleLanguages", "(de)", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        let last = app.buttons["alert-choice-2"]
+        XCTAssertTrue(last.waitForExistence(timeout: 10))
+        for _ in 0..<10 where !last.isHittable { app.swipeUp() }
+        XCTAssertTrue(last.isHittable)
+        attach("adaptive0813-legacy-alert")
+        last.tap()
+        XCTAssertTrue(app.staticTexts["AlertSelection"].waitForExistence(timeout: 5))
+        app.launchEnvironment.removeValue(forKey: "ZLOADER_UI_PREVIEW")
+    }
+
+    func test027LibraryNavigationAcrossTabs() throws {
+        app.terminate()
+        app.launchEnvironment["ZLOADER_LIBRARY_FIXTURES"] = "1"
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-hasCompletedOnboarding", "YES", "-zLoader.showTabLabels", "YES"]
+        app.launch()
+        let home = app.buttons["main-tab-0"].firstMatch
+        XCTAssertTrue(home.waitForExistence(timeout: 15)); home.tap()
+        openLibrary()
+        openSettings()
+        home.tap()
+        XCTAssertTrue(app.buttons["signing-root-back"].waitForExistence(timeout: 5))
+        app.buttons["signing-root-back"].tap()
+        XCTAssertTrue(app.buttons["discover-ipa-library"].waitForExistence(timeout: 5))
+        app.buttons["main-tab-2"].firstMatch.tap()
+        app.buttons["my-apps-add"].tap()
+        app.buttons["Aus Bibliothek wählen"].tap()
+        XCTAssertTrue(app.buttons["signing-root-back"].waitForExistence(timeout: 5))
+        openSettings()
+        app.buttons["main-tab-2"].firstMatch.tap()
+        app.buttons["signing-root-back"].tap()
+        XCTAssertTrue(app.buttons["my-apps-add"].waitForExistence(timeout: 5))
+        attach("library0813-restored-native-navigation")
+        app.terminate()
+        app.launchEnvironment["ZLOADER_UI_PREVIEW"] = "splash"
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["splash-screen"].firstMatch.waitForExistence(timeout: 10))
+        attach("adaptive0813-splash")
+        app.launchEnvironment.removeValue(forKey: "ZLOADER_UI_PREVIEW")
+        app.launchEnvironment.removeValue(forKey: "ZLOADER_LIBRARY_FIXTURES")
+    }
+
+    private func openLibrary() {
+        let direct = app.buttons["discover-ipa-library"].firstMatch
+        if !direct.exists || !direct.isHittable {
+            let overflow = app.buttons["OverflowBarButtonItem"].firstMatch
+            XCTAssertTrue(overflow.waitForExistence(timeout: 5))
+            overflow.tap()
+        }
+        let action = direct.exists && direct.isHittable ? direct : app.buttons["Bibliothek"].firstMatch
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        action.tap()
+    }
+
     private func openSettings() {
-        if app.cells["settings-appearance"].exists { return }
-        let apps = app.tabBars.buttons["main-tab-2"]
-        XCTAssertTrue(apps.waitForExistence(timeout: 15))
-        apps.tap()
-        let settings = app.navigationBars.buttons["my-apps-settings"]
-        for _ in 0..<6 where !settings.exists {
-            if app.cells["settings-appearance"].exists { return }
+        let settings = app.buttons["main-tab-3"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 15))
+        for index in 0..<4 { XCTAssertTrue(app.buttons["main-tab-\(index)"].firstMatch.exists) }
+        XCTAssertFalse(app.buttons["main-tab-4"].exists)
+        settings.tap()
+        for _ in 0..<6 where !app.cells["settings-appearance"].exists {
             let back = app.navigationBars.buttons.firstMatch
             if back.exists { back.tap() }
         }
-        XCTAssertTrue(settings.waitForExistence(timeout: 10))
-        if let sign = app.navigationBars.buttons.allElementsBoundByIndex.first(where: { $0.identifier == "my-apps-sign" }) {
-            XCTAssertGreaterThan(settings.frame.midX, sign.frame.midX)
-        }
-        XCTAssertEqual(app.tabBars.buttons.count, 4)
-        settings.tap()
+        XCTAssertTrue(app.cells["settings-appearance"].waitForExistence(timeout: 10))
     }
 
     private func attach(_ name: String) {

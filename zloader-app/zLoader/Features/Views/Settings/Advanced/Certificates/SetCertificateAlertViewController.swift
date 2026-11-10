@@ -79,7 +79,8 @@ final class SetCertificateAlertViewController: UIViewController {
         
         let detailsLabel = UILabel()
         detailsLabel.text = details
-        detailsLabel.font = .systemFont(ofSize: 11, weight: .regular)
+        detailsLabel.font = .preferredFont(forTextStyle: .caption2)
+        detailsLabel.adjustsFontForContentSizeCategory = true
         detailsLabel.textColor = .secondaryLabel
         detailsLabel.numberOfLines = 0
         detailsLabel.textAlignment = .left

@@ -44,7 +44,7 @@ struct WirelessPairTargetDialog: View {
                         viewModel.dismissDialog()
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 13, weight: .bold))
+                            .font(.system(.footnote, weight: .bold))
 .foregroundColor(.accentColor)
                             .frame(width: 30, height: 30)
                             .background(Color.white.opacity(0.18))
@@ -104,7 +104,7 @@ struct WirelessPairTargetDialog: View {
                 .frame(width: 5, height: 5)
             
             Text(name)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(.caption2, weight: .semibold))
                 .foregroundColor(.secondary)
         }
         .padding(.horizontal, 7)
@@ -133,7 +133,7 @@ struct WirelessPairTargetDialog: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center, spacing: 8) {
                     Image(systemName: iface.type.symbolName)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(.callout, weight: .semibold))
                         .foregroundColor(isSelected ? .accentColor : .secondary)
                         .frame(width: 20)
                     
@@ -147,7 +147,7 @@ struct WirelessPairTargetDialog: View {
                     Spacer()
                     
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 19))
+                        .font(.system(.headline))
                         #if !os(tvOS)
                         .foregroundColor(isSelected ? .green : Color(.tertiaryLabel))
                         #else
@@ -160,14 +160,14 @@ struct WirelessPairTargetDialog: View {
                         Text("IPv4: \(v4)")
                             .font(.caption.monospaced())
                             .foregroundColor(.secondary)
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     
                     if let v6 = v6, !v6.isEmpty {
                         Text("IPv6: \(v6)")
                             .font(.caption.monospaced())
                             .foregroundColor(.secondary)
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                             .truncationMode(.middle)
                     }
                 }
@@ -250,7 +250,7 @@ struct WirelessPairTargetDialog: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center, spacing: 8) {
                     Image(systemName: target.iconName)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(.callout, weight: .semibold))
                         .foregroundColor(isSelected ? .accentColor : .secondary)
                         .frame(width: 20)
                     
@@ -259,7 +259,7 @@ struct WirelessPairTargetDialog: View {
                     Spacer()
                     
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 19))
+                        .font(.system(.headline))
                         .foregroundColor(isSelected ? .green : Color(.tertiaryLabel))
                 }
                 
@@ -273,7 +273,7 @@ struct WirelessPairTargetDialog: View {
                         Text("IPv4: \(formattedV4)")
                             .font(.caption.monospaced())
                             .foregroundColor(.secondary)
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     
                     if let v6 = target.ipv6, !v6.isEmpty {
@@ -281,7 +281,7 @@ struct WirelessPairTargetDialog: View {
                         Text("IPv6: \(formattedV6)")
                             .font(.caption.monospaced())
                             .foregroundColor(.secondary)
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                             .truncationMode(.middle)
                     }
                     
@@ -332,7 +332,7 @@ struct WirelessPairTargetDialog: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center, spacing: 8) {
                     Image(systemName: "network")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(.callout, weight: .semibold))
                         .foregroundColor(isSelected ? .accentColor : .secondary)
                         .frame(width: 20)
                     
@@ -341,7 +341,7 @@ struct WirelessPairTargetDialog: View {
                     Spacer()
                     
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 19))
+                        .font(.system(.headline))
                         .foregroundColor(isSelected ? .green : Color(.tertiaryLabel))
                 }
                 
@@ -356,7 +356,7 @@ struct WirelessPairTargetDialog: View {
                 Text("\(label): \(formattedIp)")
                     .font(.caption.monospaced())
                     .foregroundColor(.secondary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                     .truncationMode(.middle)
             }
             .padding(14)

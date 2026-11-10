@@ -126,7 +126,8 @@ class AppendTeamIDCheckboxView: UIView, UITextFieldDelegate {
         checkboxButton.addTarget(self, action: #selector(toggleCheckbox), for: .touchUpInside)
         
         label.text = NSLocalizedString("Append Team ID", comment: "")
-        label.font = .systemFont(ofSize: 14, weight: .regular)
+        label.font = .preferredFont(forTextStyle: .subheadline)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .label
         label.isUserInteractionEnabled = true
         let tap = UITapGestureRecognizer(target: self, action: #selector(toggleCheckbox))

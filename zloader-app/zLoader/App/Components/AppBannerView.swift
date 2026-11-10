@@ -82,8 +82,8 @@ class AppBannerView: NibView
                 launcherLabelsWidthConstraint?.isActive = isLauncherCard
             }
             titleLabel.textAlignment = isLauncherCard ? .center : .natural
-            titleLabel.numberOfLines = isLauncherCard ? 0 : 1
-            titleLabel.lineBreakMode = isLauncherCard ? .byWordWrapping : .byTruncatingTail
+            titleLabel.numberOfLines = 0
+            titleLabel.lineBreakMode = .byWordWrapping
             titleLabel.adjustsFontForContentSizeCategory = true
             subtitleLabel.adjustsFontForContentSizeCategory = true
             titleLabel.font = isLauncherCard ? .preferredFont(forTextStyle: .footnote) : .preferredFont(forTextStyle: .headline)
@@ -132,6 +132,7 @@ class AppBannerView: NibView
             backgroundEffectView.isHidden = isLauncherCard
             ipaDownloadButton.isHidden = isLauncherCard || downloadApp == nil
             buttonLabel.isHidden = isLauncherCard
+            updateAdaptiveLayout()
             update()
         }
     }
@@ -171,6 +172,14 @@ class AppBannerView: NibView
     private func initialize()
     {
         self.accessibilityView.accessibilityTraits.formUnion(.button)
+        titleLabel.adjustsFontForContentSizeCategory = true
+        subtitleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.numberOfLines = 0
+        subtitleLabel.numberOfLines = 0
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: AppBannerView, _: UITraitCollection) in
+            view.updateAdaptiveLayout()
+        }
+        updateAdaptiveLayout()
         
         self.isAccessibilityElement = false
         self.accessibilityElements = [self.accessibilityView, self.button].compactMap { $0 }
@@ -185,7 +194,7 @@ class AppBannerView: NibView
         downloadConfiguration.cornerStyle = .capsule
         ipaDownloadButton.configuration = downloadConfiguration
         ipaDownloadButton.isHidden = true
-        ipaDownloadButton.accessibilityLabel = NSLocalizedString("Download IPA to Files", comment: "")
+        ipaDownloadButton.accessibilityLabel = NSLocalizedString("Download to Library", comment: "")
         ipaDownloadButton.translatesAutoresizingMaskIntoConstraints = false
         let width = ipaDownloadButton.widthAnchor.constraint(equalToConstant: 44)
         let height = ipaDownloadButton.heightAnchor.constraint(equalToConstant: 44)
@@ -202,6 +211,13 @@ class AppBannerView: NibView
         self.stackView.preservesSuperviewLayoutMargins = true
     }
     
+    private func updateAdaptiveLayout() {
+        guard !isLauncherCard else { return }
+        stackView.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+        stackView.alignment = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .leading : .center
+        invalidateIntrinsicContentSize()
+    }
+
     @objc private func exportIPA() {
         guard let app = downloadApp, !isDownloadingIPA else { return }
         var responder: UIResponder? = self
@@ -216,7 +232,12 @@ class AppBannerView: NibView
                 self?.ipaDownloadButton.isEnabled = true
                 self?.ipaDownloadButton.configuration?.showsActivityIndicator = false
             }
-            do { try await SourceIPAExporter.shared.export(app, from: presenter) }
+            do {
+                try await SourceIPAExporter.shared.downloadToLibrary(app)
+                if presenter.viewIfLoaded?.window != nil {
+                    ToastView(text: NSLocalizedString("Saved to Library", comment: ""), detailText: nil).show(in: presenter)
+                }
+            }
             catch { ToastView(error: error).show(in: presenter) }
         }
     }

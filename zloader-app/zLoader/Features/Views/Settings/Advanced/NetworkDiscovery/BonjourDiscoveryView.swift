@@ -409,15 +409,15 @@ struct ServiceTypesView: View {
                                     if let friendly = typeInfo.friendlyName {
                                         Text(friendly)
                                             .font(.body)
-                                            .lineLimit(1)
+                                            .fixedSize(horizontal: false, vertical: true)
                                         Text(typeInfo.rawType)
                                             .font(.caption)
                                             .foregroundColor(.secondary)
-                                            .lineLimit(1)
+                                            .fixedSize(horizontal: false, vertical: true)
                                     } else {
                                         Text(typeInfo.rawType)
                                             .font(.body)
-                                            .lineLimit(1)
+                                            .fixedSize(horizontal: false, vertical: true)
                                     }
                                 }
                             }
@@ -872,14 +872,14 @@ struct ServiceDetailView: View {
                     
                     HStack(spacing: 8) {
                         Text(resolved.type.contains("_tcp") ? "TCP" : "UDP")
-                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .font(.system(.caption2, design: .rounded, weight: .bold))
                             .foregroundColor(.primary)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(Capsule().fill(resolved.type.contains("_tcp") ? Color.blue : Color.orange))
                         
                         Text(BonjourDiscoveryViewModel.portCategory(for: resolved.port))
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                            .font(.system(.caption2, design: .rounded, weight: .medium))
                             .foregroundColor(.secondary)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
@@ -1117,7 +1117,7 @@ private struct DetailRow: View {
                     .foregroundColor(.secondary)
                 if let tag = tag, !tag.isEmpty {
                     Text(tag)
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .font(.system(.caption2, design: .monospaced, weight: .semibold))
                         .foregroundColor(.secondary)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 1)

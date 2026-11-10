@@ -93,7 +93,8 @@ final class ResignZLoaderViewController: UIViewController
         let reasonTextLabel = UILabel()
         reasonTextLabel.text = reasonText
         reasonTextLabel.textColor = UIColor.secondaryLabel
-        reasonTextLabel.font = UIFont.systemFont(ofSize: 14)
+        reasonTextLabel.font = UIFont.preferredFont(forTextStyle: .footnote)
+        reasonTextLabel.adjustsFontForContentSizeCategory = true
         reasonTextLabel.numberOfLines = 0
         
         // Horizontal Container for key-value layout

@@ -125,7 +125,7 @@ manifest = {
     'capabilitiesByBundle': {str(path.relative_to(staging / 'Payload')): requirements for path, requirements in expected.items()},
     'signing': 'ad-hoc capability metadata only; not authorized or directly installable on iOS',
     'internalProviderInstalled': False, 'bootstrapPayloadIncluded': False,
-    'required': 'Matching Apple profiles for host, widget and container extensions. An external local VPN tunnel is required for device installation. Container execution requires compatible host signing or supported JIT.',
+    'required': 'Matching Apple profiles for host, widget and container extensions. The paired-device install/refresh transport requires an external local VPN tunnel. Signed IPAs can request system installation through the zLoader HTTPS manifest service. Container execution requires compatible host signing or supported JIT.',
 }
 ipa.with_suffix('.json').write_text(json.dumps(manifest, indent=2) + '\n')
 # No Apple signing identity is used. iLoader replaces these local metadata

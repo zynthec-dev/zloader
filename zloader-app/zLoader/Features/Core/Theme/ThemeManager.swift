@@ -156,12 +156,12 @@ struct ZLoaderThemedRoot<Content: View>: View {
 final class ZLoaderHostingController<Content: View>: UIHostingController<ZLoaderThemedRoot<Content>> {
     var ownsNavigation = false
     var usesZynthecPalette = false
-    private var previousNavigationBarHidden = false
+    private var previousNavigationBarHidden: Bool?
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         if ownsNavigation {
-            previousNavigationBarHidden = navigationController?.isNavigationBarHidden ?? false
+            if previousNavigationBarHidden == nil { previousNavigationBarHidden = navigationController?.isNavigationBarHidden ?? false }
             navigationController?.setNavigationBarHidden(true, animated: animated)
         }
     }
@@ -189,7 +189,8 @@ final class ZLoaderHostingController<Content: View>: UIHostingController<ZLoader
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         if ownsNavigation, isMovingFromParent || navigationController?.topViewController !== self {
-            navigationController?.setNavigationBarHidden(previousNavigationBarHidden, animated: animated)
+            navigationController?.setNavigationBarHidden(previousNavigationBarHidden ?? false, animated: animated)
+            previousNavigationBarHidden = nil
         }
     }
 
