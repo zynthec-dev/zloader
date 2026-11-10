@@ -66,7 +66,7 @@ class FeaturedViewController: UICollectionViewController
     {
         super.viewDidLoad()
         
-        self.title = NSLocalizedString("Home", comment: "")
+        self.navigationItem.title = NSLocalizedString("Home", comment: "")
         let library = UIBarButtonItem(title: NSLocalizedString("Library", comment: ""), style: .plain, target: self, action: #selector(openIPALibrary))
         library.accessibilityLabel = NSLocalizedString("Library", comment: "")
         library.accessibilityIdentifier = "discover-ipa-library"

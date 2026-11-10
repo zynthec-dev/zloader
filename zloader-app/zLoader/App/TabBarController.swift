@@ -24,7 +24,6 @@ final class TabBarController: UITabBarController
     private var initialSegue: (identifier: String, sender: Any?)?
     
     private var _viewDidAppear = false
-    private var lastShowsTabLabels: Bool?
     
     private var sourcesViewController: SourcesViewController!
     
@@ -83,13 +82,42 @@ final class TabBarController: UITabBarController
 
     private func updateTabLabels() {
         let showsLabels = UserDefaults.standard.object(forKey: "zLoader.showTabLabels") as? Bool ?? true
-        guard isViewLoaded, lastShowsTabLabels != showsLabels else { return }
-        lastShowsTabLabels = showsLabels
+        guard isViewLoaded else { return }
+        var changed = false
         for controller in viewControllers ?? [] {
-            controller.tabBarItem.title = showsLabels ? controller.tabBarItem.accessibilityLabel : nil
+            let title = showsLabels ? controller.tabBarItem.accessibilityLabel : nil
+            if controller.tabBarItem.title != title {
+                controller.tabBarItem.title = title
+                changed = true
+            }
         }
-        tabBar.setNeedsLayout()
+        if changed { tabBar.setNeedsLayout() }
+        #if targetEnvironment(simulator)
+        updateTabLabelAudit()
+        #endif
     }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        // Lazy root controllers can update their titles after viewDidLoad.
+        // Reconcile actual item state, rather than caching only the preference.
+        updateTabLabels()
+    }
+
+    #if targetEnvironment(simulator)
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        updateTabLabelAudit()
+    }
+
+    private func updateTabLabelAudit() {
+        if ProcessInfo.processInfo.environment["ZLOADER_TAB_LABEL_AUDIT"] == "1" {
+            // Read the actual native item titles, independently of their retained
+            // VoiceOver labels. The UI test checks rendering state after relaunch.
+            tabBar.accessibilityValue = (viewControllers ?? []).map { $0.tabBarItem.title ?? "" }.joined(separator: "|")
+        }
+    }
+    #endif
 
     override func viewDidAppear(_ animated: Bool)
     {

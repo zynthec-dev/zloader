@@ -354,6 +354,7 @@ final class ContainerUITests: XCTestCase {
 
     func test019SystemIconAndTabLabels() throws {
         app.terminate()
+        app.launchEnvironment["ZLOADER_TAB_LABEL_AUDIT"] = "1"
         app.launchArguments += ["-hasCompletedOnboarding", "YES"]
         app.launch()
         XCTAssertTrue(app.buttons["main-tab-2"].firstMatch.waitForExistence(timeout: 15))
@@ -368,11 +369,20 @@ final class ContainerUITests: XCTestCase {
         if labels.value as? String == "1" { labels.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap() }
         expectation(for: NSPredicate(format: "value == %@", "0"), evaluatedWith: labels)
         waitForExpectations(timeout: 5)
-        attach("ui0812-tab-labels-hidden")
+        expectation(for: NSPredicate(format: "value == %@", "|||"), evaluatedWith: app.tabBars.firstMatch)
+        waitForExpectations(timeout: 5)
+        attach("ui0814-tab-labels-hidden")
         app.terminate()
         app.launch()
         XCTAssertTrue(app.buttons["main-tab-2"].firstMatch.waitForExistence(timeout: 15))
         XCTAssertEqual(app.buttons["main-tab-2"].firstMatch.label, "Apps")
+        expectation(for: NSPredicate(format: "value == %@", "|||"), evaluatedWith: app.tabBars.firstMatch)
+        waitForExpectations(timeout: 5)
+        for index in [0, 1, 2, 3, 0] {
+            app.buttons["main-tab-\(index)"].firstMatch.tap()
+            XCTAssertEqual(app.tabBars.firstMatch.value as? String, "|||")
+        }
+        attach("ui0814-tab-labels-hidden-after-relaunch-and-all-tabs")
         openSettings()
         for _ in 0..<8 where !appearance.isHittable { app.swipeUp() }
         appearance.tap()
@@ -380,7 +390,14 @@ final class ContainerUITests: XCTestCase {
         labels.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         expectation(for: NSPredicate(format: "value == %@", "1"), evaluatedWith: labels)
         waitForExpectations(timeout: 5)
-        attach("ui0812-tab-labels-restored")
+        expectation(for: NSPredicate(format: "value == %@", "Startseite|Quellen|Apps|Einstellungen"), evaluatedWith: app.tabBars.firstMatch)
+        waitForExpectations(timeout: 5)
+        attach("ui0814-tab-labels-restored")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["main-tab-0"].firstMatch.waitForExistence(timeout: 15))
+        XCTAssertEqual(app.tabBars.firstMatch.value as? String, "Startseite|Quellen|Apps|Einstellungen")
+        app.launchEnvironment.removeValue(forKey: "ZLOADER_TAB_LABEL_AUDIT")
     }
 
     func test020NativeAuthenticationScreens() throws {
